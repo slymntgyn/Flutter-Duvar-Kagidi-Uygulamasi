@@ -1,0 +1,65 @@
+# Codemagic, iOS uygulamasını buluttaki bir Mac'te derler ve TestFlight'a gönderir.
+# Derlemeyi Codemagic sitesinden elle başlat; push'lar derleme başlatmaz.
+#
+# TestFlight akışından önce Codemagic'te: Team settings > Team integrations >
+# Developer Portal > Connect ile bir App Store Connect API anahtarı ekle
+# (App Store Connect > Users and Access > Integrations > App Store Connect API).
+# Anahtar ekibin TÜM uygulamalarında geçerlidir: TERS KÖŞE için eklenen
+# "TersKose ASC" burada da kullanılabilir. Farklı adla eklersen aşağıyı değiştir.
+#
+# Flutter sürümü projeyle aynı tutulur (yerelde C:\Flutter\sdk\flutter_windows_3.47.7-stable).
+workflows:
+  # Uygulamanın Mac'te derlendiğini kontrol eder. Apple hesabı gerekmez:
+  # hiçbir şey imzalanmaz, yüklenmez.
+  ios-check:
+    name: iOS derleme kontrolü (imzasız)
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      flutter: 3.47.7
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Paketleri indir
+        script: flutter pub get
+      - name: Testleri çalıştır
+        script: flutter test
+      - name: İmzasız derle
+        script: flutter build ios --release --no-codesign
+    artifacts:
+      - /tmp/xcodebuild_logs/*.log
+
+  ios-testflight:
+    name: iOS TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      app_store_connect: TersKose ASC
+    environment:
+      flutter: 3.47.7
+      xcode: latest
+      cocoapods: default
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.benim.ilk.uygulamam.senseriduvarkagidi
+    scripts:
+      - name: Paketleri indir
+        script: flutter pub get
+      - name: Testleri çalıştır
+        script: flutter test
+      - name: İmza profillerini uygula
+        script: xcode-project use-profiles
+      - name: IPA derle
+        # Codemagic'in derleme sayacı her yüklemeye yeni bir build numarası verir.
+        # Sürüm adı (1.2.0) pubspec.yaml'dan gelir.
+        script: |
+          flutter build ipa --release \
+            --build-number=$BUILD_NUMBER \
+            --export-options-plist=/Users/builder/export_options.plist
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true

@@ -26,10 +26,30 @@ class CacheException implements Exception {
   String toString() => 'CacheException: $message';
 }
 
+/// AI servis hatasinin turu. Ekran kullaniciya gosterecegi mesaji bu ture
+/// gore secer (mesaj metninde kelime aramak yerine).
+enum AIErrorKind {
+  /// Internet yok / zaman asimi.
+  network,
+
+  /// Saglayici anahtari yok, gecersiz veya yetkisiz (401/403).
+  unavailable,
+
+  /// Cok sik istek / ucretsiz kota (429, 402).
+  rateLimit,
+
+  /// Saglayici tarafinda gecici hata (5xx) veya gecersiz yanit.
+  server,
+
+  /// Siniflandirilamayan hata.
+  unknown,
+}
+
 /// AI servis exception.
 class AIServiceException implements Exception {
   final String message;
-  const AIServiceException(this.message);
+  final AIErrorKind kind;
+  const AIServiceException(this.message, {this.kind = AIErrorKind.unknown});
 
   @override
   String toString() => 'AIServiceException: $message';

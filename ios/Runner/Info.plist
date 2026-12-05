@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Senseriduvarkagidi</string>
+	<string>Turan Duvar Kağıdı</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -31,8 +31,6 @@
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
-		<string>UIInterfaceOrientationLandscapeLeft</string>
-		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 	<key>UISupportedInterfaceOrientations~ipad</key>
 	<array>
@@ -45,5 +43,24 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<!-- Görseller yalnızca Fotoğraflar'a EKLENİR (gal, toAlbum: false); okuma yok. -->
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Wallpapers you download are saved to your Photos library so you can set them as your wallpaper. / İndirdiğin duvar kağıtları, duvar kağıdı yapabilmen için Fotoğraflar arşivine kaydedilir.</string>
+	<!-- Yalnızca standart HTTPS kullanılıyor: ihracat uyumluluğu muafiyeti. -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<!-- AdMob iOS uygulama kimliği. ŞU AN GOOGLE'IN TEST KİMLİĞİ:
+	     AdMob'da iOS uygulaması açınca gerçek "ca-app-pub-...~..." kimliğiyle değiştir.
+	     Bu anahtar yoksa Google Mobile Ads SDK açılışta uygulamayı çökertir. -->
+	<key>GADApplicationIdentifier</key>
+	<string>ca-app-pub-3940256099942544~1458002511</string>
+	<!-- Google reklam ağı (SKAdNetwork) kimliği. -->
+	<key>SKAdNetworkItems</key>
+	<array>
+		<dict>
+			<key>SKAdNetworkIdentifier</key>
+			<string>cstr6suwn9.skadnetwork</string>
+		</dict>
+	</array>
 </dict>
 </plist>

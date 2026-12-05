@@ -3,12 +3,15 @@ import 'dart:ui';
 
 import 'package:dio/dio.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:senseriduvarkagidi/core/constants/app_constants.dart';
 import 'package:senseriduvarkagidi/core/di/providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:senseriduvarkagidi/core/utils/gallery_saver.dart';
+import 'package:senseriduvarkagidi/core/utils/platform_features.dart';
+import 'package:senseriduvarkagidi/core/widgets/saved_to_photos_dialog.dart';
 import 'package:quickalert/quickalert.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:wallpaper_manager_plus/wallpaper_manager_plus.dart';
@@ -20,6 +23,8 @@ import 'package:senseriduvarkagidi/model/image.dart';
 import 'package:senseriduvarkagidi/model/kullanici_model.dart';
 import 'package:senseriduvarkagidi/core/widgets/wallpaper_location_dialog.dart';
 import 'package:senseriduvarkagidi/core/widgets/loading_overlay.dart';
+import 'package:senseriduvarkagidi/features/wallpaper/presentation/screens/wallpaper_preview_screen.dart';
+import 'package:senseriduvarkagidi/l10n/generated/app_localizations.dart';
 
 /// Duvar kagidi detay ekrani.
 /// Hero animasyonu, pinch-to-zoom, DraggableScrollableSheet aksiyon paneli.
@@ -188,11 +193,9 @@ class _ImageDetailScreenState extends ConsumerState<ImageDetailScreen>
                   onTap: () => Navigator.of(context).pop(),
                 ),
                 const Spacer(),
-                _buildIconButton(
-                  icon: Icons.share_rounded,
-                  semanticLabel: 'Resmi paylas',
-                  onTap: _shareImage,
-                ),
+                // Paylaş alttaki panelde zaten var; üstte en çok ihtiyaç
+                // duyulan "uygulamadan önce nasıl görünecek?" sorusuna yer veriyoruz.
+                _buildPreviewButton(),
                 const SizedBox(width: 8),
                 _buildIconButton(
                   icon: _isFavorite
@@ -209,6 +212,61 @@ class _ImageDetailScreenState extends ConsumerState<ImageDetailScreen>
         ),
       ),
     );
+  }
+
+  Widget _buildPreviewButton() {
+    final label = AppLocalizations.of(context).previewButton;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Material(
+          color: Colors.white.withValues(alpha: 0.15),
+          child: InkWell(
+            onTap: () {
+              HapticFeedback.lightImpact();
+              _openPreview();
+            },
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 48),
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.smartphone_rounded,
+                      color: Colors.white, size: 20),
+                  const SizedBox(width: 6),
+                  Text(
+                    label,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Tam ekran kilit/ana ekran önizlemesi; "Uygula" seçilirse ekran seçimi açılır.
+  Future<void> _openPreview() async {
+    final url = LegacyAyarlar.buildImageUrl(widget.image.yol);
+    if (url.isEmpty) return;
+    final apply = await WallpaperPreviewScreen.open(
+      context,
+      CachedNetworkImageProvider(url),
+      showApply: PlatformFeatures.canSetWallpaper,
+    );
+    if (apply && mounted) _setWallpaperWithConfirmation();
   }
 
   Widget _buildIconButton({
@@ -340,13 +398,14 @@ class _ImageDetailScreenState extends ConsumerState<ImageDetailScreen>
                 _isFavorite ? 'Favorilerden cikar' : 'Favorilere ekle',
             onTap: _toggleFavorite,
           ),
-          _buildActionChip(
-            icon: Icons.wallpaper_rounded,
-            label: 'Duvar\nKagidi',
-            color: Colors.blue,
-            semanticLabel: 'Duvar kagidi yap',
-            onTap: _setWallpaperWithConfirmation,
-          ),
+          if (PlatformFeatures.canSetWallpaper)
+            _buildActionChip(
+              icon: Icons.wallpaper_rounded,
+              label: 'Duvar\nKagidi',
+              color: Colors.blue,
+              semanticLabel: 'Duvar kagidi yap',
+              onTap: _setWallpaperWithConfirmation,
+            ),
           _buildActionChip(
             icon: Icons.download_rounded,
             label: 'Indir',
@@ -557,6 +616,7 @@ class _ImageDetailScreenState extends ConsumerState<ImageDetailScreen>
                           : CachedNetworkImage(
                               imageUrl: similarImageUrl,
                               fit: BoxFit.cover,
+                              memCacheWidth: AppConstants.gridImageCacheWidth,
                               placeholder: (context, url) => Container(
                                 color: Colors.grey[800],
                               ),
@@ -622,12 +682,18 @@ class _ImageDetailScreenState extends ConsumerState<ImageDetailScreen>
     }
   }
 
-  void _shareImage() {
+  /// Görselin kendisini + uygulamanın mağaza linkini paylaşır (eskiden ham
+  /// sunucu adresi paylaşılıyordu). Dosya alınamazsa linkle paylaşıma düşer.
+  Future<void> _shareImage() async {
+    final l10n = AppLocalizations.of(context);
+    final shareText = l10n.shareWallpaperText(AppConstants.storeUrl).trim();
     final imageUrl = LegacyAyarlar.buildImageUrl(widget.image.yol);
-    Share.share(
-      '4K HD Duvar Kagidi:\n$imageUrl',
-      subject: '4K-HD Duvar Kagidi #${widget.image.id}',
-    );
+    try {
+      final file = await DefaultCacheManager().getSingleFile(imageUrl);
+      await Share.shareXFiles([XFile(file.path)], text: shareText);
+    } catch (_) {
+      await Share.share('$shareText\n$imageUrl');
+    }
   }
 
   void _setWallpaperWithConfirmation() {
@@ -729,7 +795,11 @@ class _ImageDetailScreenState extends ConsumerState<ImageDetailScreen>
           await Kullanici.logAction(
               context, Genel.deviceId, 'Download', widget.image.id);
         } catch (_) {}
-        _showSuccessAlert('Resim basariyla indirildi!');
+        if (PlatformFeatures.canSetWallpaper) {
+          _showSuccessAlert('Resim basariyla indirildi!');
+        } else if (mounted) {
+          await SavedToPhotosHowToDialog.show(context);
+        }
       } else {
         _showErrorAlert('Galeriye kaydetmek icin izin verilmedi veya bir hata olustu.');
       }

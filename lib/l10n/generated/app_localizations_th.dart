@@ -73,11 +73,11 @@ class AppLocalizationsTh extends AppLocalizations {
   String get paywallSubtitle => 'ปลดล็อกการสร้างวอลเปเปอร์ด้วย AI';
 
   @override
-  String get featureNvidiaTitle => 'สร้างด้วย AI ของ NVIDIA';
+  String get featureNvidiaTitle => 'สร้างด้วย AI';
 
   @override
   String get featureNvidiaDesc =>
-      'สร้างวอลเปเปอร์ในฝันได้ในไม่กี่วินาทีด้วย AI ของ NVIDIA';
+      'สร้างวอลเปเปอร์ในฝันได้ในไม่กี่วินาทีด้วย AI';
 
   @override
   String get featureStylesTitle => 'ทุกสไตล์งานศิลป์';
@@ -138,4 +138,236 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get restoringPurchases => 'กำลังกู้คืนการซื้อ...';
+
+  @override
+  String get aiStudioTitle => 'AI สตูดิโอ';
+
+  @override
+  String get aiStudioSubtitle => 'บอกวอลเปเปอร์ในฝันของคุณ แล้วให้ AI วาดให้';
+
+  @override
+  String get aiPromptHint => 'เช่น พระอาทิตย์ตกสีม่วงหลังภูเขาในหมอก…';
+
+  @override
+  String get aiSurpriseMe => 'สุ่มไอเดีย';
+
+  @override
+  String get aiIdeasTitle => 'หาแรงบันดาลใจ';
+
+  @override
+  String get aiIdeas =>
+      'พระอาทิตย์ตกสีม่วงหลังภูเขาในหมอก|เมืองแห่งอนาคตแสงนีออนในคืนฝนตก|แมวนักบินอวกาศลอยอยู่ในอวกาศ|วัดญี่ปุ่นอันเงียบสงบใต้ดอกซากุระ|บอลลูนลมร้อนลอยเหนือคัปปาโดเกีย|แมงกะพรุนเรืองแสงใต้ทะเลลึก|ป่าหิมะใต้แสงเหนือ|รูปทรงนามธรรมพลิ้วไหวโทนพาสเทล|ช่องแคบบอสฟอรัสของอิสตันบูลใต้แสงจันทร์|ทางเดินในหมอกท่ามกลางป่าฤดูใบไม้ร่วง';
+
+  @override
+  String get aiStyleTitle => 'เลือกสไตล์';
+
+  @override
+  String get aiProBadge => 'PRO';
+
+  @override
+  String get aiStyleLocked => 'สไตล์นี้สำหรับสมาชิก Pro';
+
+  @override
+  String get aiRecentTitle => 'ผลงานล่าสุดของคุณ';
+
+  @override
+  String get aiGenerate => 'สร้าง';
+
+  @override
+  String get aiStageUnderstanding => 'กำลังทำความเข้าใจไอเดีย…';
+
+  @override
+  String get aiStagePainting => 'กำลังวาดวอลเปเปอร์…';
+
+  @override
+  String get aiStageHint => 'ปกติใช้เวลา 5-15 วินาที';
+
+  @override
+  String aiQuotaFree(int remaining, int limit) {
+    return 'วันนี้เหลือสร้างฟรี $remaining/$limit ครั้ง';
+  }
+
+  @override
+  String aiQuotaPro(int remaining, int limit) {
+    return 'Pro · วันนี้เหลือ $remaining/$limit ครั้ง';
+  }
+
+  @override
+  String get aiQuotaExhaustedFree =>
+      'ใช้สิทธิ์ฟรีของวันนี้แล้ว · Pro สร้างได้วันละ 3';
+
+  @override
+  String get aiQuotaExhaustedPro => 'สิทธิ์ของวันนี้หมดแล้ว · รีเซ็ตพรุ่งนี้';
+
+  @override
+  String get aiResultTitle => 'วอลเปเปอร์ของคุณ';
+
+  @override
+  String get aiPreviewHint => 'แตะเพื่อเปิด/ปิดตัวอย่างหน้าจอล็อก';
+
+  @override
+  String get aiActionApply => 'ใช้งาน';
+
+  @override
+  String get aiActionSave => 'บันทึก';
+
+  @override
+  String get aiActionShare => 'แชร์';
+
+  @override
+  String get aiActionRegenerate => 'อีกครั้ง';
+
+  @override
+  String get aiApplied => 'ตั้งวอลเปเปอร์แล้ว!';
+
+  @override
+  String get aiApplyFailed => 'ตั้งวอลเปเปอร์ไม่สำเร็จ ลองอีกครั้ง';
+
+  @override
+  String get aiSaved => 'บันทึกลงแกลเลอรีแล้ว!';
+
+  @override
+  String get aiSaveFailed => 'บันทึกไม่สำเร็จ โปรดตรวจสอบสิทธิ์';
+
+  @override
+  String get aiShareText => 'สร้างด้วย AI ในแอป 4K-HD วอลเปเปอร์ ✨';
+
+  @override
+  String get aiErrorTitle => 'สร้างภาพไม่สำเร็จ';
+
+  @override
+  String get aiErrorNetwork => 'ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองอีกครั้ง';
+
+  @override
+  String get aiErrorRateLimit =>
+      'ลองเร็วเกินไป โปรดรอประมาณ 45 วินาทีแล้วลองอีกครั้ง';
+
+  @override
+  String get aiErrorUnavailable =>
+      'บริการ AI ไม่พร้อมใช้งานในขณะนี้ โปรดลองใหม่ภายหลัง';
+
+  @override
+  String get aiErrorGeneric => 'เกิดข้อผิดพลาด ลองอีกครั้งได้ไหม';
+
+  @override
+  String get aiNotCharged => 'ไม่ต้องกังวล สิทธิ์ของคุณไม่ถูกหัก';
+
+  @override
+  String get aiTryAgain => 'ลองอีกครั้ง';
+
+  @override
+  String get styleRealistic => 'สมจริง';
+
+  @override
+  String get styleAnime => 'อนิเมะ';
+
+  @override
+  String get styleDigitalArt => 'ดิจิทัลอาร์ต';
+
+  @override
+  String get styleFantasy => 'แฟนตาซี';
+
+  @override
+  String get styleMinimalist => 'มินิมอล';
+
+  @override
+  String get styleAbstract => 'นามธรรม';
+
+  @override
+  String get styleNature => 'ธรรมชาติ';
+
+  @override
+  String get styleSpace => 'อวกาศ';
+
+  @override
+  String get styleRetro => 'เรโทร';
+
+  @override
+  String get styleWatercolor => 'สีน้ำ';
+
+  @override
+  String get previewButton => 'ดูตัวอย่าง';
+
+  @override
+  String get previewLockScreen => 'หน้าจอล็อก';
+
+  @override
+  String get previewHomeScreen => 'หน้าจอหลัก';
+
+  @override
+  String get previewTapHint => 'แตะเพื่อซ่อนอินเทอร์เฟซ';
+
+  @override
+  String get previewApply => 'ใช้วอลเปเปอร์นี้';
+
+  @override
+  String shareWallpaperText(String url) {
+    return 'ฉันเจอวอลเปเปอร์นี้ในแอป 4K-HD Wallpapers 👉 $url';
+  }
+
+  @override
+  String get supportSection => 'การสนับสนุนและชุมชน';
+
+  @override
+  String get rateApp => 'ให้คะแนนแอป';
+
+  @override
+  String get rateAppSubtitle => 'ถ้าชอบ ช่วยสนับสนุนด้วย 5 ดาว';
+
+  @override
+  String get shareApp => 'แชร์ให้เพื่อน';
+
+  @override
+  String get shareAppSubtitle => 'แนะนำแอปให้คนที่คุณรัก';
+
+  @override
+  String shareAppText(String url) {
+    return 'วอลเปเปอร์ 4K นับพันและสตูดิโอ AI: $url';
+  }
+
+  @override
+  String get telegramCommunity => 'ชุมชน Telegram';
+
+  @override
+  String get telegramCommunitySubtitle => 'รู้ก่อนใครเมื่อมีวอลเปเปอร์ใหม่';
+
+  @override
+  String get linkOpenFailed => 'เปิดลิงก์ไม่ได้';
+
+  @override
+  String get storageSection => 'พื้นที่เก็บข้อมูล';
+
+  @override
+  String get clearCache => 'ล้างแคช';
+
+  @override
+  String cacheSize(String size) {
+    return 'ใช้อยู่ $size';
+  }
+
+  @override
+  String get clearCacheConfirmTitle => 'ล้างแคชหรือไม่?';
+
+  @override
+  String get clearCacheConfirmBody =>
+      'รูปภาพที่คุณเคยเปิดจะถูกลบออกจากอุปกรณ์นี้ รายการโปรดและการตั้งค่ายังคงอยู่ รูปภาพจะดาวน์โหลดใหม่เมื่อเปิดอีกครั้ง';
+
+  @override
+  String get clearCacheAction => 'ล้าง';
+
+  @override
+  String get cancelAction => 'ยกเลิก';
+
+  @override
+  String get clearCacheDone => 'ล้างแคชแล้ว';
+
+  @override
+  String get savedToPhotosTitle => 'บันทึกลงในรูปภาพแล้ว';
+
+  @override
+  String get savedToPhotosHowTo =>
+      'หากต้องการตั้งเป็นภาพพื้นหลัง ให้เปิดภาพในแอปรูปภาพ แตะไอคอนแชร์ แล้วเลือก \"ใช้เป็นภาพพื้นหลัง\"';
+
+  @override
+  String get okAction => 'ตกลง';
 }

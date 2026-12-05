@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 
+import 'package:senseriduvarkagidi/core/constants/app_constants.dart';
 import 'package:senseriduvarkagidi/ek/ayarlar.dart';
 import 'package:senseriduvarkagidi/core/utils/error_message_mapper.dart';
 import 'package:senseriduvarkagidi/core/widgets/error_view.dart';
@@ -207,6 +208,7 @@ class _CategoriesTabState extends ConsumerState<CategoriesTab>
               CachedNetworkImage(
                 imageUrl: LegacyAyarlar.buildImageUrl(category.categoryImage),
                 fit: BoxFit.cover,
+                memCacheWidth: AppConstants.gridImageCacheWidth,
                 placeholder: (context, url) => const _ShimmerBox(),
                 errorWidget: (context, url, error) => Container(
                   color: Colors.grey[300],

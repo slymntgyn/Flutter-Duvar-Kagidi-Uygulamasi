@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 
+import 'package:senseriduvarkagidi/core/constants/app_constants.dart';
 import 'package:senseriduvarkagidi/ek/ayarlar.dart';
 import 'package:senseriduvarkagidi/ek/genel.dart';
 import 'package:senseriduvarkagidi/features/wallpaper/presentation/screens/image_detail_screen.dart';
@@ -267,6 +268,7 @@ class _CategoryImagesScreenState extends ConsumerState<CategoryImagesScreen>
             : CachedNetworkImage(
                 imageUrl: categoryCoverUrl,
                 fit: BoxFit.cover,
+                memCacheWidth: AppConstants.fullImageCacheWidth,
                 placeholder: (BuildContext context, String url) => Container(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
@@ -386,6 +388,7 @@ class _CategoryImagesScreenState extends ConsumerState<CategoryImagesScreen>
                       : CachedNetworkImage(
                           imageUrl: imageUrl,
                           fit: BoxFit.cover,
+                          memCacheWidth: AppConstants.gridImageCacheWidth,
                           placeholder: (BuildContext context, String url) =>
                               _buildShimmerPlaceholder(),
                           errorWidget: (BuildContext context, String url,

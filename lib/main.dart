@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,6 +11,11 @@ import 'package:senseriduvarkagidi/features/splash/presentation/screens/splash_s
 import 'package:senseriduvarkagidi/l10n/generated/app_localizations.dart';
 
 void main() async {
+  // Legacy katman (lib/ek/restful.dart vb.) sunucu cevaplarini ayar degerleri
+  // dahil debugPrint ile basiyor; release'de bunlar logcat'e dusmesin.
+  if (kReleaseMode) {
+    debugPrint = (String? message, {int? wrapWidth}) {};
+  }
   WidgetsFlutterBinding.ensureInitialized();
 
   // Sistem UI stili

@@ -45,3 +45,12 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Yerel SDK yolları ve gizli dosyalar (asla commit etme)
+/local.properties
+*.p8
+*.p12
+*.mobileprovision
+*.cer
+.env
+.env.*

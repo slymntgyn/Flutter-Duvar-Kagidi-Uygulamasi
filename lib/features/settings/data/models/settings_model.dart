@@ -61,6 +61,7 @@ class SettingsModel {
       bannerAdId: getValue('BANNER REKLAM ID'),
       isBannerAdEnabled: getBool('BANNER REKLAM ACIK MI'),
       telegramLink: getValue('TELEGRAM BUTON LINKI'),
+      isTelegramEnabled: getBool('TELEGRAM BUTON ACIK MI'),
       aiApiKey: aiApiKey,
       aiDailyLimit: getAiLimit(),
       aiModel: aiModel.isNotEmpty ? aiModel : ApiConstants.defaultNvidiaModel,

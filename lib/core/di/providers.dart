@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -22,9 +20,10 @@ import 'package:senseriduvarkagidi/features/settings/domain/repositories/setting
 import 'package:senseriduvarkagidi/features/user/data/repositories/user_repository_impl.dart';
 import 'package:senseriduvarkagidi/features/user/domain/repositories/user_repository.dart';
 
-import 'package:senseriduvarkagidi/core/errors/exceptions.dart';
 import 'package:senseriduvarkagidi/features/ai_generation/data/services/nvidia_ai_service.dart';
-import 'package:senseriduvarkagidi/features/ai_generation/domain/entities/generation_request.dart';
+import 'package:senseriduvarkagidi/features/ai_generation/data/services/pollinations_ai_service.dart';
+import 'package:senseriduvarkagidi/features/ai_generation/data/services/chained_ai_service.dart';
+import 'package:senseriduvarkagidi/features/ai_generation/data/services/prompt_translator.dart';
 import 'package:senseriduvarkagidi/features/ai_generation/domain/services/ai_image_service.dart';
 import 'package:senseriduvarkagidi/features/settings/domain/entities/app_settings.dart';
 import 'package:senseriduvarkagidi/core/errors/result.dart';
@@ -105,12 +104,15 @@ final userRepositoryProvider = Provider<UserRepository>((ref) {
 
 // ==================== AI Service ====================
 
-/// NVIDIA gorsel uretim servisi. API anahtari yoksa bos servis doner.
-final aiImageServiceProvider = Provider<AIImageService>((ref) {
+/// NVIDIA görsel üretim servisi. API anahtarı yoksa boş servis döner.
+final nvidiaImageServiceProvider = Provider<NvidiaImageService>((ref) {
   final settings = ref.watch(appSettingsProvider).valueOrNull;
 
   if (settings == null || settings.aiApiKey.isEmpty) {
-    return _EmptyAIService();
+    return NvidiaImageService(
+      dioClient: ref.read(dioClientProvider),
+      apiKey: '',
+    );
   }
 
   return NvidiaImageService(
@@ -120,16 +122,21 @@ final aiImageServiceProvider = Provider<AIImageService>((ref) {
   );
 });
 
-/// API key olmadigi durum icin bos servis.
-class _EmptyAIService implements AIImageService {
-  @override
-  String get serviceId => 'none';
+/// Pollinations.ai görsel üretim servisi (API key gerektirmez, her zaman çalışır).
+final pollinationsImageServiceProvider = Provider<PollinationsImageService>((ref) {
+  return PollinationsImageService(dioClient: ref.read(dioClientProvider));
+});
 
-  @override
-  Future<bool> isAvailable() async => false;
+/// Kullanıcı fikrini İngilizce'ye çeviren servis (modeller İngilizce'yi
+/// çok daha iyi anlar).
+final promptTranslatorProvider = Provider<PromptTranslator>((ref) {
+  return PromptTranslator(dioClient: ref.read(dioClientProvider));
+});
 
-  @override
-  Future<Uint8List> generateImage(GenerationRequest request) async {
-    throw const AIServiceException('AI API anahtari tanimli degil');
-  }
-}
+/// Zincirleme AI servisi: Önce NVIDIA, başarısız olursa Pollinations'a düşer.
+final aiImageServiceProvider = Provider<AIImageService>((ref) {
+  return ChainedImageServiceFactory.create(
+    nvidiaService: ref.read(nvidiaImageServiceProvider),
+    pollinationsService: ref.read(pollinationsImageServiceProvider),
+  );
+});

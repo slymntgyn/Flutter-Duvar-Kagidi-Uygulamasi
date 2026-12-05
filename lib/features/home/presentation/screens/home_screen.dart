@@ -62,6 +62,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
   void _initializeBannerAd() {
     if (!Platform.isAndroid && !Platform.isIOS) return;
+    // Reklam birimi tanımlı değilse (ör. iOS için henüz yok) istek atma.
+    if (LegacyAyarlar.bannerAdUnitId.isEmpty) return;
     _bannerAd = BannerAd(
       adUnitId: LegacyAyarlar.bannerAdUnitId,
       request: const AdRequest(),
@@ -81,6 +83,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
 
   void _onBottomNavigationTap(int index) {
     if (_selectedIndex == index) return;
+    // Ayarlar sayfasi acik kalabiliyor; onbellek boyutu her giriste guncel olsun.
+    if (index == 3) ref.invalidate(imageCacheSizeProvider);
     setState(() => _selectedIndex = index);
     HapticFeedback.lightImpact();
     _pageController.animateToPage(

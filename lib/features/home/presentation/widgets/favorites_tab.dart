@@ -10,7 +10,10 @@ import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:lottie/lottie.dart';
+import 'package:senseriduvarkagidi/core/constants/app_constants.dart';
 import 'package:senseriduvarkagidi/core/utils/gallery_saver.dart';
+import 'package:senseriduvarkagidi/core/utils/platform_features.dart';
+import 'package:senseriduvarkagidi/core/widgets/saved_to_photos_dialog.dart';
 import 'package:quickalert/quickalert.dart';
 import 'package:wallpaper_manager_plus/wallpaper_manager_plus.dart';
 
@@ -436,6 +439,7 @@ class FavoritesTabState extends ConsumerState<FavoritesTab>
                         : CachedNetworkImage(
                             imageUrl: imageUrl,
                             fit: BoxFit.cover,
+                            memCacheWidth: AppConstants.gridImageCacheWidth,
                             placeholder: (context, url) =>
                                 Container(color: Colors.grey[300]),
                             errorWidget: (context, url, error) =>
@@ -558,14 +562,15 @@ class FavoritesTabState extends ConsumerState<FavoritesTab>
                     _removeFavoriteWithUndo(imageData);
                   },
                 ),
-                ListTile(
-                  leading: const Icon(Icons.wallpaper, color: Colors.blue),
-                  title: const Text('Duvar Kagidi Yap'),
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    _setWallpaperWithConfirmation(imageData);
-                  },
-                ),
+                if (PlatformFeatures.canSetWallpaper)
+                  ListTile(
+                    leading: const Icon(Icons.wallpaper, color: Colors.blue),
+                    title: const Text('Duvar Kagidi Yap'),
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      _setWallpaperWithConfirmation(imageData);
+                    },
+                  ),
                 ListTile(
                   leading: const Icon(Icons.download, color: Colors.green),
                   title: const Text('Indir'),
@@ -717,7 +722,11 @@ class FavoritesTabState extends ConsumerState<FavoritesTab>
           await Kullanici.logAction(
               context, Genel.deviceId, 'Download', imageData.id);
         } catch (_) {}
-        _showSuccessAlert('Resim basariyla indirildi!');
+        if (PlatformFeatures.canSetWallpaper) {
+          _showSuccessAlert('Resim basariyla indirildi!');
+        } else if (mounted) {
+          await SavedToPhotosHowToDialog.show(context);
+        }
       } else {
         _showErrorAlert('Galeriye kaydetmek icin izin verilmedi veya bir hata olustu.');
       }

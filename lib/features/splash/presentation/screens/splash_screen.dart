@@ -7,7 +7,8 @@ import 'package:loading_animation_widget/loading_animation_widget.dart';
 
 // New architecture imports
 import 'package:senseriduvarkagidi/core/di/providers.dart';
-import 'package:senseriduvarkagidi/core/errors/result.dart' as app_result;
+import 'package:senseriduvarkagidi/features/wallpaper/presentation/providers/category_provider.dart';
+import 'package:senseriduvarkagidi/features/wallpaper/presentation/providers/wallpaper_provider.dart';
 import 'package:senseriduvarkagidi/core/theme/app_theme.dart';
 
 // Old architecture imports (backward compatibility during migration)
@@ -108,11 +109,16 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
 
   Future<void> _startSetup() async {
     try {
-      await _stepCheckConnection();
+      _stepCheckConnection();
+      // Ayarlar once: bakim kontrolu ve resim sunucusu adresi buradan gelir.
       await _stepLoadSettings();
-      await _stepGetDeviceId();
-      await _stepLoadWallpapers();
-      await _stepLoadCategories();
+      // Kalan istekler birbirinden bagimsiz; sirayla beklemek acilisi
+      // her istegin suresi kadar uzatiyordu.
+      await Future.wait(<Future<void>>[
+        _stepGetDeviceId(),
+        _stepLoadWallpapers(),
+        _stepLoadCategories(),
+      ]);
       await _stepFinalize();
     } catch (e) {
       if (mounted) {
@@ -191,9 +197,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
   }
 
   /// Step 1 -- Check connection (lightweight, always succeeds for now)
-  Future<void> _stepCheckConnection() async {
+  void _stepCheckConnection() {
     _updateProgress(0.1, 'Baglanti kontrol ediliyor...');
-    await Future.delayed(const Duration(milliseconds: 500));
   }
 
   /// Step 2 -- Load settings via Riverpod appSettingsProvider *and* old path
@@ -259,57 +264,50 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
 
   /// Step 4 -- Load wallpapers via new repository chain
   Future<void> _stepLoadWallpapers() async {
-    _updateProgress(0.7, 'images yukleniyor...');
+    _updateProgress(0.7, 'Duvar kagitlari yukleniyor...');
     if (!mounted) return;
 
-    final repo = ref.read(wallpaperRepositoryProvider);
-    final result = await repo.getWallpapers();
-
-    switch (result) {
-      case app_result.Success(:final data):
-        if (data.isEmpty) {
-          throw Exception(
-              'Resim listesi bos geldi. Internetini kontrol edip tekrar dene.');
-        }
-        Genel.images = data
-            .map((w) => ImageList(
-                  w.id,
-                  w.path,
-                  w.categoryIds.join(';'),
-                  isPro: w.isPro,
-                ))
-            .toList();
-      case app_result.Error(:final failure):
-        throw Exception(failure.message);
+    // Ana ekrandaki Kesfet sekmesi ayni provider'i izler; burada doldurulunca
+    // ikinci kez indirilmez (eskiden ana ekranda tekrar "yukleniyor" bekleniyordu).
+    if (ref.read(wallpapersProvider).hasError) ref.invalidate(wallpapersProvider);
+    final data = await ref.read(wallpapersProvider.future);
+    if (data.isEmpty) {
+      throw Exception(
+          'Resim listesi bos geldi. Internetini kontrol edip tekrar dene.');
     }
+    Genel.images = data
+        .map((w) => ImageList(
+              w.id,
+              w.path,
+              w.categoryIds.join(';'),
+              isPro: w.isPro,
+            ))
+        .toList();
   }
 
   /// Step 5 -- Load categories via new repository chain
   Future<void> _stepLoadCategories() async {
-    _updateProgress(0.9, 'categories yukleniyor...');
+    _updateProgress(0.9, 'Kategoriler yukleniyor...');
     if (!mounted) return;
 
-    final repo = ref.read(categoryRepositoryProvider);
-    final result = await repo.getCategories();
-
-    switch (result) {
-      case app_result.Success(:final data):
-        if (data.isEmpty) {
-          throw Exception(
-              'Kategori listesi bos geldi. Internetini kontrol edip tekrar dene.');
-        }
-        Genel.categories = data
-            .map(
-              (c) => KategoriList.fromJson({
-                'id': c.id,
-                'kategori': c.name,
-                'categoryImage': c.imagePath,
-              }),
-            )
-            .toList();
-      case app_result.Error(:final failure):
-        throw Exception(failure.message);
+    // Kategoriler sekmesiyle ayni provider (tekrar indirmeyi onler).
+    if (ref.read(categoriesProvider).hasError) {
+      ref.invalidate(categoriesProvider);
     }
+    final data = await ref.read(categoriesProvider.future);
+    if (data.isEmpty) {
+      throw Exception(
+          'Kategori listesi bos geldi. Internetini kontrol edip tekrar dene.');
+    }
+    Genel.categories = data
+        .map(
+          (c) => KategoriList.fromJson({
+            'id': c.id,
+            'kategori': c.name,
+            'categoryImage': c.imagePath,
+          }),
+        )
+        .toList();
 
     // Prepare ads
     _updateProgress(0.95, 'Reklamlar hazirlaniyor...');
@@ -320,8 +318,6 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
   /// Step 6 -- Done -- navigate to main screen
   Future<void> _stepFinalize() async {
     _updateProgress(1.0, 'Tamamlandi!');
-    await Future.delayed(const Duration(milliseconds: 500));
-
     if (!mounted) return;
 
     Navigator.pushReplacement(
@@ -336,6 +332,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
 
   void _updateProgress(double value, String status) {
     if (!mounted) return;
+    // Paralel adimlar farkli sirada bitebilir; cubuk geri gitmesin.
+    if (value < _progress) return;
     setState(() {
       _progress = value;
       _currentStatus = status;

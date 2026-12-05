@@ -237,13 +237,13 @@ abstract class AppLocalizations {
   /// No description provided for @featureNvidiaTitle.
   ///
   /// In tr, this message translates to:
-  /// **'NVIDIA AI ile Üretim'**
+  /// **'Yapay Zekâ ile Üretim'**
   String get featureNvidiaTitle;
 
   /// No description provided for @featureNvidiaDesc.
   ///
   /// In tr, this message translates to:
-  /// **'Hayalindeki duvar kağıdını NVIDIA yapay zekasıyla saniyeler içinde oluştur'**
+  /// **'Hayalindeki duvar kağıdını yapay zekâyla saniyeler içinde oluştur'**
   String get featureNvidiaDesc;
 
   /// No description provided for @featureStylesTitle.
@@ -353,6 +353,438 @@ abstract class AppLocalizations {
   /// In tr, this message translates to:
   /// **'Satın alımlar geri yükleniyor...'**
   String get restoringPurchases;
+
+  /// No description provided for @aiStudioTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'AI Stüdyo'**
+  String get aiStudioTitle;
+
+  /// No description provided for @aiStudioSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Hayalindeki duvar kağıdını anlat, yapay zekâ çizsin'**
+  String get aiStudioSubtitle;
+
+  /// No description provided for @aiPromptHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Örn: Sisli dağların ardında mor bir gün batımı…'**
+  String get aiPromptHint;
+
+  /// No description provided for @aiSurpriseMe.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bana fikir ver'**
+  String get aiSurpriseMe;
+
+  /// No description provided for @aiIdeasTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'İlham al'**
+  String get aiIdeasTitle;
+
+  /// 10 fikir, '|' ile ayrılmış. Çevirirken ayırıcıyı koru.
+  ///
+  /// In tr, this message translates to:
+  /// **'Sisli dağların ardında mor bir gün batımı|Yağmurlu gecede neon ışıklı futuristik şehir|Uzayda süzülen astronot kedi|Kiraz çiçekleri altında huzurlu bir Japon tapınağı|Kapadokya üzerinde süzülen sıcak hava balonları|Okyanus derinliklerinde parlayan denizanaları|Kuzey ışıkları altında karlı bir orman|Pastel tonlarda yumuşak dalgalı soyut şekiller|Ay ışığında İstanbul Boğazı silueti|Sonbahar ormanında sisli bir patika'**
+  String get aiIdeas;
+
+  /// No description provided for @aiStyleTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Stil seç'**
+  String get aiStyleTitle;
+
+  /// No description provided for @aiProBadge.
+  ///
+  /// In tr, this message translates to:
+  /// **'PRO'**
+  String get aiProBadge;
+
+  /// No description provided for @aiStyleLocked.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu stil Pro üyelere özel'**
+  String get aiStyleLocked;
+
+  /// No description provided for @aiRecentTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Son üretimlerin'**
+  String get aiRecentTitle;
+
+  /// No description provided for @aiGenerate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Oluştur'**
+  String get aiGenerate;
+
+  /// No description provided for @aiStageUnderstanding.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fikrin anlaşılıyor…'**
+  String get aiStageUnderstanding;
+
+  /// No description provided for @aiStagePainting.
+  ///
+  /// In tr, this message translates to:
+  /// **'Duvar kağıdın çiziliyor…'**
+  String get aiStagePainting;
+
+  /// No description provided for @aiStageHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu genellikle 5-15 saniye sürer'**
+  String get aiStageHint;
+
+  /// No description provided for @aiQuotaFree.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugün {remaining}/{limit} ücretsiz hakkın var'**
+  String aiQuotaFree(int remaining, int limit);
+
+  /// No description provided for @aiQuotaPro.
+  ///
+  /// In tr, this message translates to:
+  /// **'Pro · Bugün {remaining}/{limit} hakkın var'**
+  String aiQuotaPro(int remaining, int limit);
+
+  /// No description provided for @aiQuotaExhaustedFree.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugünkü ücretsiz hakkını kullandın · Pro ile günde 3'**
+  String get aiQuotaExhaustedFree;
+
+  /// No description provided for @aiQuotaExhaustedPro.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bugünkü hakların doldu · yarın yenilenir'**
+  String get aiQuotaExhaustedPro;
+
+  /// No description provided for @aiResultTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Senin duvar kağıdın'**
+  String get aiResultTitle;
+
+  /// No description provided for @aiPreviewHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kilit ekranı önizlemesini aç/kapat için dokun'**
+  String get aiPreviewHint;
+
+  /// No description provided for @aiActionApply.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygula'**
+  String get aiActionApply;
+
+  /// No description provided for @aiActionSave.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kaydet'**
+  String get aiActionSave;
+
+  /// No description provided for @aiActionShare.
+  ///
+  /// In tr, this message translates to:
+  /// **'Paylaş'**
+  String get aiActionShare;
+
+  /// No description provided for @aiActionRegenerate.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeniden'**
+  String get aiActionRegenerate;
+
+  /// No description provided for @aiApplied.
+  ///
+  /// In tr, this message translates to:
+  /// **'Duvar kağıdı uygulandı!'**
+  String get aiApplied;
+
+  /// No description provided for @aiApplyFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Duvar kağıdı uygulanamadı. Tekrar dene.'**
+  String get aiApplyFailed;
+
+  /// No description provided for @aiSaved.
+  ///
+  /// In tr, this message translates to:
+  /// **'Galeriye kaydedildi!'**
+  String get aiSaved;
+
+  /// No description provided for @aiSaveFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Galeriye kaydedilemedi. İzin verdiğinden emin ol.'**
+  String get aiSaveFailed;
+
+  /// No description provided for @aiShareText.
+  ///
+  /// In tr, this message translates to:
+  /// **'4K-HD Duvar Kağıtları ile yapay zekâyla oluşturdum ✨'**
+  String get aiShareText;
+
+  /// No description provided for @aiErrorTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Görsel oluşturulamadı'**
+  String get aiErrorTitle;
+
+  /// No description provided for @aiErrorNetwork.
+  ///
+  /// In tr, this message translates to:
+  /// **'İnternet bağlantını kontrol edip tekrar dene.'**
+  String get aiErrorNetwork;
+
+  /// No description provided for @aiErrorRateLimit.
+  ///
+  /// In tr, this message translates to:
+  /// **'Çok hızlı denedin. Yaklaşık 45 saniye bekleyip tekrar dene.'**
+  String get aiErrorRateLimit;
+
+  /// No description provided for @aiErrorUnavailable.
+  ///
+  /// In tr, this message translates to:
+  /// **'AI servisi şu an kullanılamıyor. Biraz sonra tekrar dene.'**
+  String get aiErrorUnavailable;
+
+  /// No description provided for @aiErrorGeneric.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bir şeyler ters gitti. Tekrar dener misin?'**
+  String get aiErrorGeneric;
+
+  /// No description provided for @aiNotCharged.
+  ///
+  /// In tr, this message translates to:
+  /// **'Merak etme, hakkından düşülmedi.'**
+  String get aiNotCharged;
+
+  /// No description provided for @aiTryAgain.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tekrar dene'**
+  String get aiTryAgain;
+
+  /// No description provided for @styleRealistic.
+  ///
+  /// In tr, this message translates to:
+  /// **'Gerçekçi'**
+  String get styleRealistic;
+
+  /// No description provided for @styleAnime.
+  ///
+  /// In tr, this message translates to:
+  /// **'Anime'**
+  String get styleAnime;
+
+  /// No description provided for @styleDigitalArt.
+  ///
+  /// In tr, this message translates to:
+  /// **'Dijital Sanat'**
+  String get styleDigitalArt;
+
+  /// No description provided for @styleFantasy.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fantastik'**
+  String get styleFantasy;
+
+  /// No description provided for @styleMinimalist.
+  ///
+  /// In tr, this message translates to:
+  /// **'Minimalist'**
+  String get styleMinimalist;
+
+  /// No description provided for @styleAbstract.
+  ///
+  /// In tr, this message translates to:
+  /// **'Soyut'**
+  String get styleAbstract;
+
+  /// No description provided for @styleNature.
+  ///
+  /// In tr, this message translates to:
+  /// **'Doğa'**
+  String get styleNature;
+
+  /// No description provided for @styleSpace.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uzay'**
+  String get styleSpace;
+
+  /// No description provided for @styleRetro.
+  ///
+  /// In tr, this message translates to:
+  /// **'Retro'**
+  String get styleRetro;
+
+  /// No description provided for @styleWatercolor.
+  ///
+  /// In tr, this message translates to:
+  /// **'Suluboya'**
+  String get styleWatercolor;
+
+  /// No description provided for @previewButton.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önizle'**
+  String get previewButton;
+
+  /// No description provided for @previewLockScreen.
+  ///
+  /// In tr, this message translates to:
+  /// **'Kilit ekranı'**
+  String get previewLockScreen;
+
+  /// No description provided for @previewHomeScreen.
+  ///
+  /// In tr, this message translates to:
+  /// **'Ana ekran'**
+  String get previewHomeScreen;
+
+  /// No description provided for @previewTapHint.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arayüzü gizlemek için dokun'**
+  String get previewTapHint;
+
+  /// No description provided for @previewApply.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu duvar kağıdını uygula'**
+  String get previewApply;
+
+  /// No description provided for @shareWallpaperText.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bu duvar kağıdını 4K-HD Duvar Kağıtları uygulamasında buldum 👉 {url}'**
+  String shareWallpaperText(String url);
+
+  /// No description provided for @supportSection.
+  ///
+  /// In tr, this message translates to:
+  /// **'Destek ve Topluluk'**
+  String get supportSection;
+
+  /// No description provided for @rateApp.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulamayı Puanla'**
+  String get rateApp;
+
+  /// No description provided for @rateAppSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Beğendiysen 5 yıldızla destek ol'**
+  String get rateAppSubtitle;
+
+  /// No description provided for @shareApp.
+  ///
+  /// In tr, this message translates to:
+  /// **'Arkadaşınla Paylaş'**
+  String get shareApp;
+
+  /// No description provided for @shareAppSubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Uygulamayı sevdiklerine öner'**
+  String get shareAppSubtitle;
+
+  /// No description provided for @shareAppText.
+  ///
+  /// In tr, this message translates to:
+  /// **'Binlerce 4K duvar kağıdı ve yapay zekâ stüdyosu: {url}'**
+  String shareAppText(String url);
+
+  /// No description provided for @telegramCommunity.
+  ///
+  /// In tr, this message translates to:
+  /// **'Telegram Topluluğu'**
+  String get telegramCommunity;
+
+  /// No description provided for @telegramCommunitySubtitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Yeni duvar kağıtlarından ilk sen haberdar ol'**
+  String get telegramCommunitySubtitle;
+
+  /// No description provided for @linkOpenFailed.
+  ///
+  /// In tr, this message translates to:
+  /// **'Bağlantı açılamadı'**
+  String get linkOpenFailed;
+
+  /// No description provided for @storageSection.
+  ///
+  /// In tr, this message translates to:
+  /// **'Depolama'**
+  String get storageSection;
+
+  /// No description provided for @clearCache.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önbelleği Temizle'**
+  String get clearCache;
+
+  /// No description provided for @cacheSize.
+  ///
+  /// In tr, this message translates to:
+  /// **'{size} kullanılıyor'**
+  String cacheSize(String size);
+
+  /// No description provided for @clearCacheConfirmTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önbellek temizlensin mi?'**
+  String get clearCacheConfirmTitle;
+
+  /// No description provided for @clearCacheConfirmBody.
+  ///
+  /// In tr, this message translates to:
+  /// **'Daha önce açtığın görseller cihazdan silinir. Favorilerin ve ayarların korunur; görseller tekrar açıldığında yeniden indirilir.'**
+  String get clearCacheConfirmBody;
+
+  /// No description provided for @clearCacheAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Temizle'**
+  String get clearCacheAction;
+
+  /// No description provided for @cancelAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Vazgeç'**
+  String get cancelAction;
+
+  /// No description provided for @clearCacheDone.
+  ///
+  /// In tr, this message translates to:
+  /// **'Önbellek temizlendi'**
+  String get clearCacheDone;
+
+  /// No description provided for @savedToPhotosTitle.
+  ///
+  /// In tr, this message translates to:
+  /// **'Fotoğraflar\'a kaydedildi'**
+  String get savedToPhotosTitle;
+
+  /// iOS: uygulama duvar kağıdı ayarlayamaz; kaydettikten sonra kullanıcıya Fotoğraflar > Paylaş > Duvar Kağıdı Olarak Kullan yolu anlatılır.
+  ///
+  /// In tr, this message translates to:
+  /// **'Duvar kağıdı yapmak için Fotoğraflar uygulamasında görseli aç, Paylaş simgesine dokun ve \"Duvar Kağıdı Olarak Kullan\"ı seç.'**
+  String get savedToPhotosHowTo;
+
+  /// No description provided for @okAction.
+  ///
+  /// In tr, this message translates to:
+  /// **'Tamam'**
+  String get okAction;
 }
 
 class _AppLocalizationsDelegate

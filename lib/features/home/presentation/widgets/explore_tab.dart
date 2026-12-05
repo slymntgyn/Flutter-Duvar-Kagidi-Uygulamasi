@@ -11,6 +11,8 @@ import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lottie/lottie.dart';
 import 'package:senseriduvarkagidi/core/utils/gallery_saver.dart';
+import 'package:senseriduvarkagidi/core/utils/platform_features.dart';
+import 'package:senseriduvarkagidi/core/widgets/saved_to_photos_dialog.dart';
 import 'package:quickalert/quickalert.dart';
 import 'package:wallpaper_manager_plus/wallpaper_manager_plus.dart';
 
@@ -359,14 +361,16 @@ class _ExploreTabState extends ConsumerState<ExploreTab>
                       _isFavorite ? 'Favorilerden cikar' : 'Favorilere ekle',
                   onPressed: _toggleFavorite,
                 ),
-                const SizedBox(height: 12),
-                _buildPillButton(
-                  icon: Icons.wallpaper_rounded,
-                  label: 'Duvar\nKagidi',
-                  color: Colors.blue,
-                  semanticLabel: 'Duvar kagidi yap',
-                  onPressed: _setWallpaperWithConfirmation,
-                ),
+                if (PlatformFeatures.canSetWallpaper) ...[
+                  const SizedBox(height: 12),
+                  _buildPillButton(
+                    icon: Icons.wallpaper_rounded,
+                    label: 'Duvar\nKagidi',
+                    color: Colors.blue,
+                    semanticLabel: 'Duvar kagidi yap',
+                    onPressed: _setWallpaperWithConfirmation,
+                  ),
+                ],
                 const SizedBox(height: 12),
                 _buildPillButton(
                   icon: Icons.download_rounded,
@@ -569,8 +573,11 @@ class _ExploreTabState extends ConsumerState<ExploreTab>
                 : CachedNetworkImage(
                     imageUrl: imageUrl,
                     fit: BoxFit.cover,
-                    memCacheWidth: 800,
-                    memCacheHeight: 1200,
+                    // Tam ekran sayfa: ekranin fiziksel yuksekligi kadar coz.
+                    // Yalniz tek boyut verilir; ikisi birden en-boy oranini bozar.
+                    memCacheHeight: (MediaQuery.sizeOf(context).height *
+                            MediaQuery.devicePixelRatioOf(context))
+                        .round(),
                     placeholder: (context, url) => Container(
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
@@ -928,7 +935,11 @@ class _ExploreTabState extends ConsumerState<ExploreTab>
           await Kullanici.logAction(
               context, Genel.deviceId, 'Download', imageData.id);
         } catch (_) {}
-        _showSuccessAlert('Resim basariyla indirildi!');
+        if (PlatformFeatures.canSetWallpaper) {
+          _showSuccessAlert('Resim basariyla indirildi!');
+        } else if (mounted) {
+          await SavedToPhotosHowToDialog.show(context);
+        }
       } else {
         _showErrorAlert('Galeriye kaydetmek icin izin verilmedi veya bir hata olustu.');
       }

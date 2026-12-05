@@ -1,3 +1,4 @@
+import 'package:senseriduvarkagidi/core/utils/platform_features.dart';
 import 'package:senseriduvarkagidi/model/ayarlar_model.dart';
 
 /// Legacy ekranlarin (explore/kategori/favori/detay/splash) kullandigi
@@ -28,9 +29,16 @@ class LegacyAyarlar {
         case "ODULLU REKLAM ACIK MI":
           rewardedAdsEnabled = item.deger;
         case "ODULLU REKLAM ID":
-          rewardedAdUnitId = item.deger;
+          if (!PlatformFeatures.isIOS) rewardedAdUnitId = item.deger;
         case "BANNER REKLAM ID":
-          bannerAdUnitId = item.deger;
+          if (!PlatformFeatures.isIOS) bannerAdUnitId = item.deger;
+        // AdMob reklam birimleri platforma özeldir: Android ID'si iOS'ta
+        // çalışmaz. iOS birimleri backend'de ayrı anahtarlarla tutulur;
+        // tanımlı değilse iOS'ta reklam yüklenmez (uygulama çalışmaya devam eder).
+        case "IOS ODULLU REKLAM ID":
+          if (PlatformFeatures.isIOS) rewardedAdUnitId = item.deger;
+        case "IOS BANNER REKLAM ID":
+          if (PlatformFeatures.isIOS) bannerAdUnitId = item.deger;
       }
     }
   }

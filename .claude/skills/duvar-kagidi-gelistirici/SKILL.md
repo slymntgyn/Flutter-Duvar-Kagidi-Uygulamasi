@@ -32,7 +32,7 @@ lib/
 │   ├── theme/            # Material 3 tema + theme_provider
 │   └── widgets/          # error_view, loading_overlay, wallpaper_location_dialog
 ├── features/
-│   ├── ai_generation/    # AI görsel üretimi (OpenRouter + OpenAI + Pollinations, failover)
+│   ├── ai_generation/    # AI Stüdyo (çeviri → zenginleştirme → NVIDIA/Pollinations zinciri)
 │   ├── favorites/        # Favoriler
 │   ├── home/             # Ana ekran (explore / categories / favorites sekmeleri)
 │   ├── premium/          # Premium durum + paywall
@@ -51,13 +51,73 @@ test/
 - Tek host: `https://api.suleymanturan.com` (`ApiConstants.baseUrl`) — tüm endpoint'ler `lib/core/constants/api_constants.dart` içinde tanımlı, yeni endpoint oraya eklenir.
 - Kullanıcı kimliği cihaz ID (`device_info_plus`), backend'de `/api/kullanici/{deviceId}`.
 
-## AI Görsel Üretimi — NVIDIA (tek sağlayıcı)
-- Sağlayıcı **yalnızca NVIDIA NIM**'dir (`lib/features/ai_generation/data/services/nvidia_ai_service.dart`). Eski OpenAI/OpenRouter/Pollinations/Failover servisleri kaldırıldı — geri ekleme.
-- Varsayılan model **FLUX.1-dev** (`ApiConstants.defaultNvidiaModel`). Endpoint: `https://ai.api.nvidia.com/v1/genai/{model}`. **DİKKAT: flux.1-schnell bu hesapta yanıt vermeyip isteği sonsuz askıda bırakıyor** (10 dk hang) — schnell'e geri dönme. Steps modele göre: schnell=4, dev/diğer=25 (dev 4 adımı 422 ile reddeder).
-- **API anahtarı koda yazılmaz** — backend `/api/ayar` içinde şu anahtarlardan biriyle döner: `NVIDIA_API_KEY` / `NVIDIA API KEY` / `AI_API_KEY` (geriye dönük). Anahtar `nvapi-` ile başlar. `settings_model.dart` parse eder, `core/di/providers.dart` servise enjekte eder.
-- **Backend NVIDIA anahtarı sağlamazsa AI üretim çalışmaz** (`_EmptyAIService` "anahtar tanımlı değil" hatası verir). Play'e çıkmadan önce backend'e geçerli `nvapi-` anahtarı konmalı.
-- Model backend'den `AI_DUVAR_KAGIDI_URETME_MODEL` ile değiştirilebilir (flux.1-dev, stabilityai/stable-diffusion-xl vb.). Servis yanıtı `artifacts[].base64`, `image`, `data[].b64_json/url` formatlarının hepsini parse eder.
-- `NvidiaImageService` istenen boyutu 64'ün katına ve 512-1024 aralığına sıkıştırıp dikey oranı korur (NVIDIA boyut kısıtları).
+## AI Görsel Üretimi (AI Stüdyo)
+
+**Boru hattı** (`AIGenerationNotifier.generate`):
+1. `PromptTranslator` — kullanıcının fikri İngilizce'ye çevrilir (MyMemory, anahtarsız; hata/kota
+   olursa orijinal metinle devam eder). Sıra: `<cihaz dili>|en` (tr/en değilse) → `tr|en` →
+   `autodetect|en`; sonuç girdiyle aynıysa sonrakine geçer. **`autodetect` karaktersiz Türkçe'yi
+   Azerice sanıp çevirmeden 200 döndürüyor — `tr|en` her zaman ondan önce kalmalı.** Kritik:
+   modeller Türkçe'yi anlamıyor — "Dağların üzerinde gün batımı" alakasız bir kadın portresi
+   üretti, aynı sahne İngilizce + şablonla konuya tam uydu.
+2. `PromptEnhancer` — konu + `WallpaperStyle.descriptor` + duvar kağıdı kompozisyonu (dikey,
+   üstte saat için sakin alan). Tüm sağlayıcılar bunu kullanır.
+3. `aiImageServiceProvider` = `ChainedImageService[NVIDIA → Pollinations]`: NVIDIA anahtarı
+   yoksa/403 ise Pollinations'a düşer.
+4. Başarıda notifier kotayı + geçmişi günceller (`_recordSuccess`); hatada hak DÜŞMEZ.
+- **Seed her üretimde rastgele** (`GenerationRequest.seed`). Sabit seed = aynı prompt hep aynı
+  görsel; "Yeniden" butonu yeni seed'le aynı isteği tekrarlar.
+- Hatalar tiplidir: `AIServiceException.kind` (`AIErrorKind.network/rateLimit/unavailable/...`).
+  Ekranda mesaj metninde kelime ARAMA — türe göre seç. `DioClient` HTTP hatalarını
+  `ServerException`, bağlantı hatalarını `NetworkException`'a çevirir; servisler bunları yakalamalı.
+- Stiller: `domain/entities/wallpaper_style.dart` (id + isPro + İngilizce tarif). İkon/renk/ad
+  `presentation/widgets/style_visuals.dart`'ta. Pro stiller: doğa, uzay, retro, suluboya.
+
+**Sağlayıcı durumu (2026-10-17 ölçümü):**
+- **NVIDIA** (`nvidia_ai_service.dart`, flux.1-dev): backend'deki anahtar **403 — ölü** (görsel ve
+  LLM). Yeni anahtar konursa zincir otomatik onu kullanır. flux.1-schnell bu hesapta askıda kalıyordu.
+- **Pollinations** anonim (`image.pollinations.ai/prompt`): IP başına ~45 sn'de 1 görsel (aşınca
+  402 FREE_LIMIT), çıktı ~0.6 MP'ye düşer (768x1344 → 580x1015), sağ altta zorunlu filigran,
+  arkadaki model "sana". Ancak yedek olarak kabul edilebilir.
+- `huggingface_ai_service.dart`, `together_ai_service.dart`: yazılmış ama BAĞLANMAMIŞ, test edilmemiş
+  (2026-09 denemesi, commit edilmedi).
+
+**GÜVENLİK (çözülmedi):** AI anahtarı herkese açık `GET /api/ayar` ile dönüyor — kimlik doğrulaması
+olmadan `curl` ile okunabiliyor. Ücretli bir anahtarı bu yolla koymak onu internete vermek
+demek (Pollinations dokümanı da gizli `sk_` anahtarının mobil uygulamaya konmamasını söylüyor).
+Doğru çözüm: backend'de `POST /api/ai/generate` proxy'si (anahtar sunucuda, günlük limit sunucuda).
+
+**UI:** `ai_generation_screen.dart` (AI Stüdyo, koyu sürükleyici tema, alt kısımda sabit "Oluştur"
+çubuğu + kota) ve `ai_result_screen.dart` (telefon çerçevesinde kilit ekranı önizlemesi, aşamalı
+yükleme, Uygula/Kaydet/Paylaş/Yeniden). Renkler `StudioColors`. Metinler l10n'da (`ai*`, `style*`).
+Pro kullanıcıya AI Stüdyo'da banner reklam GÖSTERİLMEZ (`premium.adFree`).
+- Paywall AI vaadi sağlayıcıdan bağımsızdır ("Yapay Zekâ ile Üretim"); belirli bir marka
+  (NVIDIA vb.) yazma — sağlayıcı değişince yanlış vaat olur.
+- Duvar kağıdı uygulama sonucu: eklenti başarıda "Wallpaper set successfully" döner; başarıyı
+  `null || isEmpty || contains('success')` ile kontrol et (eski AI ekranı `isEmpty` bekliyordu ve
+  başarılı uygulamada "ayarlanamadı" hatası gösteriyordu).
+
+## Kullanıcı Özellikleri (duvar kağıdı tarafı)
+- **Önizleme:** `wallpaper_preview_screen.dart` (`WallpaperPreviewScreen.open(context, imageProvider)`
+  → `true` dönerse çağıran uygulama akışını başlatır). Kilit/ana ekran katmanları ortak
+  `core/widgets/wallpaper_preview_overlays.dart`'ta (AI sonuç ekranı da `LockScreenOverlay` kullanır).
+  Detay ekranında üst çubuktaki "Önizle" butonu açar; "Uygula" → `WallpaperLocationDialog`.
+- **Paylaşım:** görsel dosyası (`DefaultCacheManager().getSingleFile`) + `AppConstants.playStoreUrl`;
+  hata olursa metin + URL'ye düşer. Mağaza adresleri `AppConstants` içinde — elle yazma.
+- **Ayarlar:** Destek ve Topluluk (Puanla: önce `market://`, sonra https; Paylaş; Telegram yalnız
+  backend `TELEGRAM BUTON ACIK MI`=1 ve link doluysa) + Depolama (önbellek boyutu
+  `imageCacheSizeProvider`, `temp/libCachedImageData` klasörünü sayar; ana ekranda Ayarlar sekmesine
+  her girişte invalidate edilir). Ayarlar ana ekranın sekmesidir: `automaticallyImplyLeading: false`,
+  liste altı 100 px boşluk (extendBody alt menü + FAB).
+- **Görsel çözme boyutu:** sunucuda küçük önizleme YOK, her görsel 1–4 MB 4K. Izgaralarda
+  `memCacheWidth: AppConstants.gridImageCacheWidth` (600); Keşfet tam ekran → `memCacheHeight` =
+  ekranın fiziksel yüksekliği. **Yalnız TEK boyut ver** — genişlik+yükseklik birlikte en-boy oranını bozar.
+- **Açılış (splash):** ayarlar önce (bakım kontrolü), sonra kullanıcı/duvar kağıtları/kategoriler
+  `Future.wait` ile paralel. Duvar kağıdı ve kategoriler `wallpapersProvider`/`categoriesProvider`
+  üzerinden yüklenir — repo'yu doğrudan çağırma; ana ekran aynı provider'ı izlediği için aksi halde
+  liste ikinci kez inip "yukleniyor" penceresi çıkıyordu. Yapay `Future.delayed` ekleme.
+- **Loglar:** release'de `debugPrint` `main.dart`'ta susturulur (legacy restful sunucu cevaplarını
+  ayar değerleriyle birlikte basıyordu). Log için `print` değil `debugPrint` kullan.
 
 ## Premium / Limit modeli
 - **Ücretsiz: günde 1** AI üretim denemesi (`AppConstants.freeAiDailyLimit`). **Pro: günde 3** (`defaultAiDailyLimit`, backend `dailyLimit` ile override).
@@ -71,7 +131,8 @@ test/
 - Dil seçimi cihaz diline göre otomatik (`main.dart` → `localeResolutionCallback`), desteklenmeyen dilde **Türkçe yedek**.
 - Metin kullanımı: `final l10n = AppLocalizations.of(context);` sonra `l10n.anahtarAdi`. Placeholder'lı: `l10n.dailyAiQuota(remaining, limit)`.
 - **Yeni metin ekleme:** önce `app_tr.arb`'ye anahtar+değer ekle (placeholder varsa `@anahtar` metadata), sonra 9 çeviri dosyasına da ekle, `flutter gen-l10n` çalıştır. Eksik çeviri build'i kırmaz ama o dilde Türkçe/şablon görünür.
-- **Lokalize EDİLEN ekranlar (bu batch):** alt menü (home_screen), Ayarlar (settings_screen), Premium/paywall. **Henüz Türkçe sabit:** AI üretim ekranı (ai_generation_screen), ana sekmeler (explore/categories/favorites_tab), detay ekranı, splash. Bunları çevirirken aynı pattern'i uygula.
+- **Lokalize EDİLEN ekranlar:** alt menü (home_screen), Ayarlar (settings_screen), Premium/paywall, AI Stüdyo + sonuç ekranı, önizleme ekranı, detaydaki "Önizle" + paylaşım metni. **Henüz Türkçe sabit:** ana sekmeler (explore/categories/favorites_tab), detay ekranı, splash, `WallpaperLocationDialog`. Bunları çevirirken aynı pattern'i uygula.
+- Liste metinleri (ör. `aiIdeas`) tek anahtarda `|` ile ayrılır; çeviride ayırıcı korunmalı.
 - Emülatörde test: cihaz dilini değiştir (veya varsayılan en-US emülatörde app otomatik İngilizce açılır). Root yoksa `setprop locale` çalışmaz; farklı dili Ayarlar UI'dan seç.
 
 ## Kod Kuralları
@@ -111,6 +172,10 @@ ADB="C:/Users/Suleyman/AppData/Local/Android/Sdk/platform-tools/adb.exe"
 MSYS_NO_PATHCONV=1 "$ADB" -s emulator-5554 install -r -d build/app/outputs/flutter-apk/app-debug.apk
 MSYS_NO_PATHCONV=1 "$ADB" -s emulator-5554 shell monkey -p com.benim.ilk.uygulamam.senseriduvarkagidi -c android.intent.category.LAUNCHER 1
 ```
+Debug (210 MB) ve profile (~53 MB) APK genelde sığmaz; **release x64** kullan:
+`flutter build apk --release --target-platform android-x64` (27 MB). `-r` ile sığmazsa önce
+uygulamayı `uninstall` et (yalnız bu uygulamanın verisi gider). Release'de `debugPrint` susturulduğu
+için geçici teşhis gerekirse `print` ekle ve İŞ BİTİNCE SİL.
 Alan dolarsa `pm trim-caches` genelde işe yaramaz; gerekirse eski test APK'larını kaldır
 (kullanıcının diğer uygulamalarının verisini silmek riskli — önce kullanıcıya sor).
 
@@ -120,6 +185,9 @@ MSYS_NO_PATHCONV=1 "$ADB" -s emulator-5554 shell screencap -p /sdcard/ss.png
 MSYS_NO_PATHCONV=1 "$ADB" -s emulator-5554 pull /sdcard/ss.png <scratchpad>/ss.png
 MSYS_NO_PATHCONV=1 "$ADB" -s emulator-5554 shell input tap <x> <y>   # koordinat = cihazın gerçek px'i (1080x2400)
 ```
+`adb exec-out screencap -p > dosya.png` tek adımda çeker. `uiautomator dump` animasyonlu ekranda
+(splash, Keşfet) dakikalarca bekleyebilir — süre ölçümünde kullanma; uygulamanın aktivitesi
+`<paket>/.MainActivity` (com.example... DEĞİL).
 Alt nav sekmeleri (gerçek px): Keşfet ~110,2280 · Kategoriler ~342,2274 · Favoriler ~735,2280 · Ayarlar ~960,2280 · AI FAB (orta) ~540,2170.
 
 **UI kalite kontrol listesi (her ekranda bak):**
@@ -128,11 +196,6 @@ Alt nav sekmeleri (gerçek px): Keşfet ~110,2280 · Kategoriler ~342,2274 · Fa
 - Kayan/örtüşen widget'lar (FAB metnin üstüne biniyor mu?)
 - Ekranda gösterilen dinamik veri sabit kodlanmış mı? (ör. sürüm, sayaç)
 - Açık/Koyu/AMOLED temaların üçünde de okunaklı mı?
-
-## AI görsel üretimi notu
-- AI hata mesajları ekranda string içeriğine göre sınıflandırılıyor (`ai_generation_screen.dart`).
-- Bu eşleşme büyük/küçük harf duyarsız; AIServiceException mesajlarını değiştirirsen
-  ekrandaki eşleşmeleri de güncelle ve `test/unit/openrouter_ai_service_error_mapping_test.dart` koştur.
 
 ## Play Store Yayınlama Süreci
 
@@ -166,7 +229,35 @@ Alt nav sekmeleri (gerçek px): Keşfet ~110,2280 · Kategoriler ~342,2274 · Fa
   Build sonrası `merged_manifest/release/.../AndroidManifest.xml` içinde READ_MEDIA/READ_EXTERNAL
   olmadığını doğrula.
 
+## iOS / App Store (Codemagic)
+- Mac yok: iOS derlemesi `codemagic.yaml` ile Codemagic'te (kişisel hesap, `mac_mini_m2`).
+  `ios-check` = imzasız derleme kontrolü, `ios-testflight` = imzalı IPA + TestFlight.
+  Flutter sürümü yaml'da sabit (3.47.7) — yerel SDK değişirse orayı da güncelle.
+- Bundle ID Android'le aynı: `com.benim.ilk.uygulamam.senseriduvarkagidi`. Min iOS 15.0
+  (pbxproj + `ios/Podfile`), yalnız iPhone (`TARGETED_DEVICE_FAMILY = 1`), yalnız dikey.
+- **iOS duvar kağıdı ayarlamaya izin vermez.** `PlatformFeatures.canSetWallpaper` (yalnız Android)
+  false iken tüm "Duvar Kağıdı Yap/Uygula" butonları gizlenir; Kaydet sonrası
+  `SavedToPhotosHowToDialog` (Fotoğraflar → Paylaş → Duvar Kağıdı Olarak Kullan) açılır.
+  Yeni bir "uygula" butonu eklersen aynı koşulu koy — yoksa App Review reddeder.
+- Mağaza linkleri: `AppConstants.storeUrl` / `rateUrls` platforma göre seçer; iOS'ta Play linki
+  paylaşma. `AppConstants.appStoreId` App Store kaydı açılınca doldurulmalı (boşken iOS'ta Puanla gizli).
+- AdMob: Info.plist `GADApplicationIdentifier` şimdilik Google TEST kimliği — gerçek iOS App ID ile
+  değiştir. iOS reklam birimleri backend'de `IOS BANNER REKLAM ID` / `IOS ODULLU REKLAM ID`;
+  boşsa iOS'ta reklam yüklenmez. ATT istenmiyor (IDFA yok, kişiselleştirilmemiş reklam).
+- iOS simgeleri Android'in 192 px simgesinden büyütüldü (bulanık); 1024x1024 orijinal gelince yenile.
+
 ## Bilinen Tuzaklar
+- **`MainActivity.kt` önbellekli Flutter motoru kullanır — düz `FlutterActivity()`'ye geri DÖNDÜRME.**
+  Android 12+ duvar kağıdı değişince Material You renkleri değişir ve aktivite yeniden başlatılır
+  (manifest `configChanges` bunu engelleyemez). Varsayılan FlutterActivity motoru da yok ettiği için
+  uygulama splash'ten baştan açılıyor, "uygulandı" mesajı hiç görünmüyordu. Motor yalnız
+  `isChangingConfigurations` iken korunur; normal çıkışta yok edilip önbellekten silinir.
+  Test: `adb shell settings put secure font_weight_adjustment 300` aktiviteyi zorla yeniden başlatır
+  (sonra `0` ile geri al) — uygulama bulunduğu ekranda kalmalı.
+- Taşma testleri: `test/widget/ai_studio_layout_test.dart` ve `ux_features_layout_test.dart`
+  (önizleme + Ayarlar) ekranları 360x640, %130 yazı, tr/de/ar
+  ile çizer; taşma olursa düşer. Emülatörde debug APK (210 MB) yer yetmediği için kurulamıyor —
+  görsel kontrol release APK ile, taşma kontrolü bu testle yapılır.
 - `lib/ek/`, `lib/model/`, `lib/Screens/` legacy klasörlerdir; buradaki kod `features/` ile paralel yaşıyor — davranış değiştirirken iki tarafı da kontrol et.
 - Bazı kullanıcı metinleri bilinçli olarak Türkçe karaktersiz yazılmış ("Gunluk limitiniz doldu") — mevcut dosyanın stilini koru, toplu "düzeltme" yapma.
 - `wallpaper_manager_plus` major sürüm geride (1.x kullanılıyor, 2.x mevcut) — yükseltme davranış kırabilir, bilinçli karar olmadan yükseltme.

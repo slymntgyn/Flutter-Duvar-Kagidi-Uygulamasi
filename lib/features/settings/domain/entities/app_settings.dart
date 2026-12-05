@@ -11,6 +11,9 @@ class AppSettings {
   final bool isBannerAdEnabled;
   final String telegramLink;
 
+  /// Backend 'TELEGRAM BUTON ACIK MI'. Kapaliysa Ayarlar'da Telegram satiri gizlenir.
+  final bool isTelegramEnabled;
+
   // NVIDIA AI gorsel uretim ayarlari
   final String aiApiKey;
   final int aiDailyLimit;
@@ -24,6 +27,7 @@ class AppSettings {
     required this.bannerAdId,
     required this.isBannerAdEnabled,
     required this.telegramLink,
+    this.isTelegramEnabled = false,
     required this.aiApiKey,
     required this.aiDailyLimit,
     this.aiModel = ApiConstants.defaultNvidiaModel,
@@ -38,6 +42,7 @@ class AppSettings {
     bannerAdId: '',
     isBannerAdEnabled: false,
     telegramLink: '',
+    isTelegramEnabled: false,
     aiApiKey: '',
     aiDailyLimit: 3,
     aiModel: ApiConstants.defaultNvidiaModel,
@@ -51,6 +56,7 @@ class AppSettings {
     String? bannerAdId,
     bool? isBannerAdEnabled,
     String? telegramLink,
+    bool? isTelegramEnabled,
     String? aiApiKey,
     int? aiDailyLimit,
     String? aiModel,
@@ -63,6 +69,7 @@ class AppSettings {
       bannerAdId: bannerAdId ?? this.bannerAdId,
       isBannerAdEnabled: isBannerAdEnabled ?? this.isBannerAdEnabled,
       telegramLink: telegramLink ?? this.telegramLink,
+      isTelegramEnabled: isTelegramEnabled ?? this.isTelegramEnabled,
       aiApiKey: aiApiKey ?? this.aiApiKey,
       aiDailyLimit: aiDailyLimit ?? this.aiDailyLimit,
       aiModel: aiModel ?? this.aiModel,

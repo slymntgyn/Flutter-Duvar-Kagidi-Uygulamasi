@@ -43,6 +43,12 @@ class NvidiaImageService implements AIImageService {
 
   @override
   Future<Uint8List> generateImage(GenerationRequest request) async {
+    // API key yoksa hemen hata fırlat ki chain sonraki servise geçsin
+    if (_apiKey.isEmpty) {
+      throw const AIServiceException('NVIDIA API anahtarı tanımlı değil',
+          kind: AIErrorKind.unavailable);
+    }
+
     final prompt = PromptEnhancer.enhance(request);
     final size = _resolveSize(request.width, request.height);
 
@@ -59,7 +65,7 @@ class NvidiaImageService implements AIImageService {
           'cfg_scale': 3.5,
           'width': size.$1,
           'height': size.$2,
-          'seed': 0,
+          'seed': request.seed,
           'steps': steps,
         },
         headers: {
@@ -73,11 +79,13 @@ class NvidiaImageService implements AIImageService {
         return _extractImageBytes(response.data);
       }
 
-      throw AIServiceException('AI API isteği başarısız: ${response.statusCode}');
+      throw AIServiceException('AI API isteği başarısız: ${response.statusCode}',
+          kind: AIErrorKind.server);
     } on AIServiceException {
       rethrow;
     } on NetworkException catch (error) {
-      throw AIServiceException('İnternet bağlantısı sorunu: ${error.message}');
+      throw AIServiceException('İnternet bağlantısı sorunu: ${error.message}',
+          kind: AIErrorKind.network);
     } on ServerException catch (error) {
       throw _mapStatus(error.statusCode);
     } on DioException catch (error) {
@@ -86,7 +94,8 @@ class NvidiaImageService implements AIImageService {
           error.type == DioExceptionType.receiveTimeout ||
           error.type == DioExceptionType.connectionError) {
         throw AIServiceException(
-            'İnternet bağlantısı sorunu: ${error.message ?? 'Ağ hatası'}');
+            'İnternet bağlantısı sorunu: ${error.message ?? 'Ağ hatası'}',
+            kind: AIErrorKind.network);
       }
       final statusCode = error.response?.statusCode;
       if (statusCode != null) {
@@ -102,16 +111,20 @@ class NvidiaImageService implements AIImageService {
   AIServiceException _mapStatus(int? statusCode) {
     if (statusCode == 401 || statusCode == 403) {
       return const AIServiceException(
-          'AI API anahtarı geçersiz veya yetkisiz (401/403)');
+          'AI API anahtarı geçersiz veya yetkisiz (401/403)',
+          kind: AIErrorKind.unavailable);
     }
     if (statusCode == 429) {
-      return const AIServiceException('AI istek limiti aşıldı (429)');
+      return const AIServiceException('AI istek limiti aşıldı (429)',
+          kind: AIErrorKind.rateLimit);
     }
     if (statusCode != null && statusCode >= 500) {
       return AIServiceException(
-          'AI servisinde geçici sunucu hatası ($statusCode)');
+          'AI servisinde geçici sunucu hatası ($statusCode)',
+          kind: AIErrorKind.server);
     }
-    return AIServiceException('AI API isteği başarısız (${statusCode ?? '-'})');
+    return AIServiceException('AI API isteği başarısız (${statusCode ?? '-'})',
+        kind: AIErrorKind.server);
   }
 
   /// Istenen boyutu NVIDIA modellerinin kabul ettigi araliga (64'un kati,

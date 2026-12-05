@@ -1,42 +1,28 @@
 import 'package:senseriduvarkagidi/features/ai_generation/domain/entities/generation_request.dart';
+import 'package:senseriduvarkagidi/features/ai_generation/domain/entities/wallpaper_style.dart';
 
-/// Kullanıcı prompt'unu görsel üretim modeli için optimize eder.
-/// Konu + seçilen stil + kalite eklerini birleştirir.
+/// Kullanıcının fikrini görsel modeline uygun, zengin bir İngilizce prompt'a
+/// dönüştürür: konu + stil tarifi + duvar kağıdı kompozisyonu.
+///
+/// Beklenti: [GenerationRequest.prompt] çoktan İngilizce'ye çevrilmiş olur
+/// (bkz. PromptTranslator). Modeller Türkçe prompt'u iyi anlamıyor; test
+/// ederken "Dağların üzerinde gün batımı" alakasız bir portre üretti, aynı
+/// sahnenin İngilizce + bu şablonla yazılmış hali konuya tam uydu.
 class PromptEnhancer {
   PromptEnhancer._();
 
-  /// Metinden-görsele model (NVIDIA FLUX / SDXL) için prompt üretir.
+  /// Telefon duvar kağıdı için kompozisyon: dikey kadraj ve saatin
+  /// okunabilmesi için üstte sakin alan.
+  static const String wallpaperComposition =
+      'vertical smartphone wallpaper, portrait 9:16 composition, '
+      'balanced framing with a calm uncluttered area at the top, '
+      'rich harmonious colors, highly detailed, sharp focus, '
+      'without any text or letters';
+
   static String enhance(GenerationRequest request) {
-    final buffer = StringBuffer();
-
-    buffer.write(request.prompt.trim());
-    buffer.write(_getStyleModifier(request.style));
-    buffer.write(
-      ', masterpiece, best quality, ultra detailed, sharp focus, '
-      'vertical mobile wallpaper, 4k',
-    );
-
-    return buffer.toString();
-  }
-
-  static String _getStyleModifier(String style) {
-    return switch (style.toLowerCase()) {
-      'gercekci' => ', photorealistic, high quality, detailed, 8K resolution',
-      'anime' => ', anime art style, manga, vibrant colors, cel shading',
-      'dijital sanat' => ', digital art, concept art, cinematic lighting',
-      'fantastik' => ', fantasy art, magical, mystical, epic atmosphere',
-      'minimalist' => ', minimalist design, clean, simple, modern, geometric',
-      'soyut' => ', abstract art, geometric shapes, vibrant colors, modern design',
-      'dogal' => ', natural landscape, organic, peaceful, serene, beautiful',
-      'uzay' => ', space scene, galaxy, cosmic, nebula, stars, sci-fi',
-      'retro' => ', retro style, vintage, film grain, nostalgic, 80s aesthetic',
-      'suluboya' => ', watercolor painting, artistic, soft brushstrokes, pastel',
-      // Eski stil adları (geriye dönük uyumluluk)
-      'gerçekçi' => ', photorealistic, high quality, detailed, 8K resolution',
-      'doğa' => ', natural landscape, organic, peaceful, serene, beautiful',
-      'siberpunk' => ', cyberpunk style, neon lights, futuristic, dark atmosphere',
-      _ => ', artistic, high quality',
-    };
+    final subject = request.prompt.trim();
+    final style = WallpaperStyle.tryParse(request.style);
+    final descriptor = style?.descriptor ?? 'beautiful artistic illustration';
+    return '$subject, $descriptor, $wallpaperComposition';
   }
 }
-

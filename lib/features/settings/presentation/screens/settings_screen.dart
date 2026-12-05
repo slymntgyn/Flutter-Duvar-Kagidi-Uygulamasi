@@ -1,13 +1,20 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:senseriduvarkagidi/core/constants/app_constants.dart';
 import 'package:senseriduvarkagidi/core/di/providers.dart';
 import 'package:senseriduvarkagidi/core/theme/app_theme.dart';
 import 'package:senseriduvarkagidi/features/premium/domain/entities/premium_status.dart';
 import 'package:senseriduvarkagidi/features/premium/presentation/providers/premium_provider.dart';
 import 'package:senseriduvarkagidi/features/premium/presentation/screens/premium_paywall_screen.dart';
 import 'package:senseriduvarkagidi/l10n/generated/app_localizations.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 /// Uygulama surumunu (pubspec'ten build'e gomulen) dinamik olarak okur.
 /// Sabit string yerine kullanilir; her surumde otomatik guncellenir.
@@ -15,6 +22,32 @@ final appVersionProvider = FutureProvider<String>((ref) async {
   final info = await PackageInfo.fromPlatform();
   return '${info.version} (${info.buildNumber})';
 });
+
+/// cached_network_image'in (DefaultCacheManager) diskte kapladigi alan, byte.
+/// Klasor adi flutter_cache_manager'in varsayilan anahtaridir.
+final imageCacheSizeProvider = FutureProvider.autoDispose<int>((ref) async {
+  final tempDir = await getTemporaryDirectory();
+  final cacheDir = Directory('${tempDir.path}/${DefaultCacheManager.key}');
+  if (!await cacheDir.exists()) return 0;
+  int total = 0;
+  await for (final entity in cacheDir.list(recursive: true)) {
+    if (entity is File) {
+      try {
+        total += await entity.length();
+      } catch (_) {
+        // Silinmekte olan dosya olabilir; atla.
+      }
+    }
+  }
+  return total;
+});
+
+String _formatBytes(int bytes) {
+  const int mb = 1024 * 1024;
+  if (bytes < mb) return '${(bytes / 1024).toStringAsFixed(0)} KB';
+  if (bytes < 1024 * mb) return '${(bytes / mb).toStringAsFixed(1)} MB';
+  return '${(bytes / (1024 * mb)).toStringAsFixed(2)} GB';
+}
 
 /// Uygulama ayarlari ekrani.
 class SettingsScreen extends ConsumerWidget {
@@ -37,12 +70,70 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
+  Future<void> _openExternal(BuildContext context, List<String> urls) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final failText = AppLocalizations.of(context).linkOpenFailed;
+    for (final url in urls) {
+      try {
+        if (await launchUrl(Uri.parse(url),
+            mode: LaunchMode.externalApplication)) {
+          return;
+        }
+      } catch (_) {
+        // Sonraki adresi dene (or. market:// yoksa https).
+      }
+    }
+    messenger.showSnackBar(
+      SnackBar(content: Text(failText), behavior: SnackBarBehavior.floating),
+    );
+  }
+
+  Future<void> _clearCache(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.clearCacheConfirmTitle),
+        content: Text(l10n.clearCacheConfirmBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(l10n.cancelAction),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(l10n.clearCacheAction),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    try {
+      await DefaultCacheManager().emptyCache();
+    } catch (_) {
+      // Kismen silinmis olabilir; boyut yine de yeniden hesaplanir.
+    }
+    PaintingBinding.instance.imageCache.clear();
+    ref.invalidate(imageCacheSizeProvider);
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(l10n.clearCacheDone),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
     final currentTheme = ref.watch(themeProvider);
     final premium = ref.watch(premiumProvider);
+    final appSettings = ref.watch(appSettingsProvider).valueOrNull;
+    final telegramLink = appSettings?.telegramLink.trim() ?? '';
+    final showTelegram =
+        (appSettings?.isTelegramEnabled ?? false) && telegramLink.isNotEmpty;
     final items = <Widget>[
       // ---- PREMIUM ----
       _SectionHeader(title: l10n.premiumSection),
@@ -78,6 +169,53 @@ class SettingsScreen extends ConsumerWidget {
       ),
       const SizedBox(height: 24),
 
+      // ---- DESTEK VE TOPLULUK ----
+      _SectionHeader(title: l10n.supportSection),
+      const SizedBox(height: 8),
+      if (AppConstants.rateUrls.isNotEmpty) ...[
+        _ActionTile(
+          icon: Icons.star_rounded,
+          iconColor: const Color(0xFFFFB300),
+          title: l10n.rateApp,
+          subtitle: l10n.rateAppSubtitle,
+          onTap: () => _openExternal(context, AppConstants.rateUrls),
+        ),
+        const SizedBox(height: 8),
+      ],
+      _ActionTile(
+        icon: Icons.share_rounded,
+        iconColor: const Color(0xFF26A69A),
+        title: l10n.shareApp,
+        subtitle: l10n.shareAppSubtitle,
+        onTap: () => Share.share(l10n.shareAppText(AppConstants.storeUrl).trim()),
+      ),
+      if (showTelegram) ...[
+        const SizedBox(height: 8),
+        _ActionTile(
+          icon: Icons.send_rounded,
+          iconColor: const Color(0xFF29B6F6),
+          title: l10n.telegramCommunity,
+          subtitle: l10n.telegramCommunitySubtitle,
+          onTap: () => _openExternal(context, [telegramLink]),
+        ),
+      ],
+      const SizedBox(height: 24),
+
+      // ---- DEPOLAMA ----
+      _SectionHeader(title: l10n.storageSection),
+      const SizedBox(height: 8),
+      _ActionTile(
+        icon: Icons.cleaning_services_rounded,
+        iconColor: const Color(0xFF7E57C2),
+        title: l10n.clearCache,
+        subtitle: ref.watch(imageCacheSizeProvider).maybeWhen(
+              data: (bytes) => l10n.cacheSize(_formatBytes(bytes)),
+              orElse: () => '...',
+            ),
+        onTap: () => _clearCache(context, ref),
+      ),
+      const SizedBox(height: 24),
+
       // ---- HAKKINDA ----
       _SectionHeader(title: l10n.aboutSection),
       const SizedBox(height: 8),
@@ -102,12 +240,17 @@ class SettingsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        // Ana ekranin bir sekmesi; geri oku anlamsiz (route yigininda alt
+        // sayfa varsa Flutter otomatik ekliyordu).
+        automaticallyImplyLeading: false,
         title: Text(l10n.settingsTitle),
         backgroundColor: theme.colorScheme.surface,
         elevation: 0,
       ),
       body: ListView.builder(
-        padding: const EdgeInsets.all(16),
+        // Alt bosluk: ana ekranda alt menu + AI butonu listenin ustune biner
+        // (extendBody); diger sekmelerdeki 100 px ile ayni.
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
         itemCount: items.length,
         itemBuilder: (context, index) => items[index],
       ),
@@ -281,16 +424,63 @@ class _PremiumCard extends StatelessWidget {
                 children: [
                   const Icon(Icons.arrow_upward_rounded, size: 18),
                   const SizedBox(width: 8),
-                  Text(
-                    l10n.upgradeToPro,
-                    style: const TextStyle(
-                        fontWeight: FontWeight.bold, fontSize: 15),
+                  Flexible(
+                    child: Text(
+                      l10n.upgradeToPro,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                          fontWeight: FontWeight.bold, fontSize: 15),
+                    ),
                   ),
                 ],
               ),
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _ActionTile extends StatelessWidget {
+  final IconData icon;
+  final Color iconColor;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  const _ActionTile({
+    required this.icon,
+    required this.iconColor,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return ListTile(
+      onTap: onTap,
+      leading: Container(
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: iconColor.withValues(alpha: 0.15),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Icon(icon, color: iconColor, size: 22),
+      ),
+      title: Text(title),
+      subtitle: Text(subtitle),
+      trailing: Icon(
+        Icons.chevron_right_rounded,
+        color: theme.colorScheme.onSurface.withValues(alpha: 0.4),
+      ),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(
+          color: theme.colorScheme.outline.withValues(alpha: 0.2),
+        ),
       ),
     );
   }

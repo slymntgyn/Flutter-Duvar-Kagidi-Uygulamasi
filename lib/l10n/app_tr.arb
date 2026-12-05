@@ -4,7 +4,6 @@
   "navCategories": "Kategoriler",
   "navFavorites": "Favoriler",
   "navSettings": "Ayarlar",
-
   "settingsTitle": "Ayarlar",
   "premiumSection": "Premium",
   "themeSection": "Görsel Tema",
@@ -14,23 +13,32 @@
   "themeAmoled": "AMOLED (Saf Siyah)",
   "themeActivated": "{name} aktif edildi",
   "@themeActivated": {
-    "placeholders": { "name": { "type": "String" } }
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "appVersion": "Uygulama Sürümü",
-
   "proUserTitle": "Pro Kullanıcısı",
   "proUserSubtitle": "Tüm özellikler aktif",
   "freePlanTitle": "Ücretsiz Plan",
   "dailyAiQuota": "Günlük {remaining}/{limit} AI üretim hakkı",
   "@dailyAiQuota": {
-    "placeholders": { "remaining": { "type": "int" }, "limit": { "type": "int" } }
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
   },
   "upgradeToPro": "Pro'ya Yüksel",
-
   "proTitle": "4K-HD Pro",
   "paywallSubtitle": "Yapay zeka ile duvar kağıdı üretmenin kilidini aç",
-  "featureNvidiaTitle": "NVIDIA AI ile Üretim",
-  "featureNvidiaDesc": "Hayalindeki duvar kağıdını NVIDIA yapay zekasıyla saniyeler içinde oluştur",
+  "featureNvidiaTitle": "Yapay Zekâ ile Üretim",
+  "featureNvidiaDesc": "Hayalindeki duvar kağıdını yapay zekâyla saniyeler içinde oluştur",
   "featureStylesTitle": "Tüm Sanat Stilleri",
   "featureStylesDesc": "10+ stil açılır: gerçekçi, anime, siberpunk, fantastik ve daha fazlası",
   "featureAdFreeTitle": "Reklamsız Deneyim",
@@ -48,5 +56,124 @@
   "retry": "Tekrar Dene",
   "purchaseInProgress": "Satın alma işlemi sürüyor...",
   "upgradedToProMessage": "Pro'ya yükseltildiniz! Teşekkürler.",
-  "restoringPurchases": "Satın alımlar geri yükleniyor..."
+  "restoringPurchases": "Satın alımlar geri yükleniyor...",
+  "aiStudioTitle": "AI Stüdyo",
+  "aiStudioSubtitle": "Hayalindeki duvar kağıdını anlat, yapay zekâ çizsin",
+  "aiPromptHint": "Örn: Sisli dağların ardında mor bir gün batımı…",
+  "aiSurpriseMe": "Bana fikir ver",
+  "aiIdeasTitle": "İlham al",
+  "aiIdeas": "Sisli dağların ardında mor bir gün batımı|Yağmurlu gecede neon ışıklı futuristik şehir|Uzayda süzülen astronot kedi|Kiraz çiçekleri altında huzurlu bir Japon tapınağı|Kapadokya üzerinde süzülen sıcak hava balonları|Okyanus derinliklerinde parlayan denizanaları|Kuzey ışıkları altında karlı bir orman|Pastel tonlarda yumuşak dalgalı soyut şekiller|Ay ışığında İstanbul Boğazı silueti|Sonbahar ormanında sisli bir patika",
+  "@aiIdeas": {
+    "description": "10 fikir, '|' ile ayrılmış. Çevirirken ayırıcıyı koru."
+  },
+  "aiStyleTitle": "Stil seç",
+  "aiProBadge": "PRO",
+  "aiStyleLocked": "Bu stil Pro üyelere özel",
+  "aiRecentTitle": "Son üretimlerin",
+  "aiGenerate": "Oluştur",
+  "aiStageUnderstanding": "Fikrin anlaşılıyor…",
+  "aiStagePainting": "Duvar kağıdın çiziliyor…",
+  "aiStageHint": "Bu genellikle 5-15 saniye sürer",
+  "aiQuotaFree": "Bugün {remaining}/{limit} ücretsiz hakkın var",
+  "@aiQuotaFree": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "aiQuotaPro": "Pro · Bugün {remaining}/{limit} hakkın var",
+  "@aiQuotaPro": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "aiQuotaExhaustedFree": "Bugünkü ücretsiz hakkını kullandın · Pro ile günde 3",
+  "aiQuotaExhaustedPro": "Bugünkü hakların doldu · yarın yenilenir",
+  "aiResultTitle": "Senin duvar kağıdın",
+  "aiPreviewHint": "Kilit ekranı önizlemesini aç/kapat için dokun",
+  "aiActionApply": "Uygula",
+  "aiActionSave": "Kaydet",
+  "aiActionShare": "Paylaş",
+  "aiActionRegenerate": "Yeniden",
+  "aiApplied": "Duvar kağıdı uygulandı!",
+  "aiApplyFailed": "Duvar kağıdı uygulanamadı. Tekrar dene.",
+  "aiSaved": "Galeriye kaydedildi!",
+  "aiSaveFailed": "Galeriye kaydedilemedi. İzin verdiğinden emin ol.",
+  "aiShareText": "4K-HD Duvar Kağıtları ile yapay zekâyla oluşturdum ✨",
+  "aiErrorTitle": "Görsel oluşturulamadı",
+  "aiErrorNetwork": "İnternet bağlantını kontrol edip tekrar dene.",
+  "aiErrorRateLimit": "Çok hızlı denedin. Yaklaşık 45 saniye bekleyip tekrar dene.",
+  "aiErrorUnavailable": "AI servisi şu an kullanılamıyor. Biraz sonra tekrar dene.",
+  "aiErrorGeneric": "Bir şeyler ters gitti. Tekrar dener misin?",
+  "aiNotCharged": "Merak etme, hakkından düşülmedi.",
+  "aiTryAgain": "Tekrar dene",
+  "styleRealistic": "Gerçekçi",
+  "styleAnime": "Anime",
+  "styleDigitalArt": "Dijital Sanat",
+  "styleFantasy": "Fantastik",
+  "styleMinimalist": "Minimalist",
+  "styleAbstract": "Soyut",
+  "styleNature": "Doğa",
+  "styleSpace": "Uzay",
+  "styleRetro": "Retro",
+  "styleWatercolor": "Suluboya",
+  "previewButton": "Önizle",
+  "previewLockScreen": "Kilit ekranı",
+  "previewHomeScreen": "Ana ekran",
+  "previewTapHint": "Arayüzü gizlemek için dokun",
+  "previewApply": "Bu duvar kağıdını uygula",
+  "shareWallpaperText": "Bu duvar kağıdını 4K-HD Duvar Kağıtları uygulamasında buldum 👉 {url}",
+  "@shareWallpaperText": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "supportSection": "Destek ve Topluluk",
+  "rateApp": "Uygulamayı Puanla",
+  "rateAppSubtitle": "Beğendiysen 5 yıldızla destek ol",
+  "shareApp": "Arkadaşınla Paylaş",
+  "shareAppSubtitle": "Uygulamayı sevdiklerine öner",
+  "shareAppText": "Binlerce 4K duvar kağıdı ve yapay zekâ stüdyosu: {url}",
+  "@shareAppText": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "telegramCommunity": "Telegram Topluluğu",
+  "telegramCommunitySubtitle": "Yeni duvar kağıtlarından ilk sen haberdar ol",
+  "linkOpenFailed": "Bağlantı açılamadı",
+  "storageSection": "Depolama",
+  "clearCache": "Önbelleği Temizle",
+  "cacheSize": "{size} kullanılıyor",
+  "@cacheSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "clearCacheConfirmTitle": "Önbellek temizlensin mi?",
+  "clearCacheConfirmBody": "Daha önce açtığın görseller cihazdan silinir. Favorilerin ve ayarların korunur; görseller tekrar açıldığında yeniden indirilir.",
+  "clearCacheAction": "Temizle",
+  "cancelAction": "Vazgeç",
+  "clearCacheDone": "Önbellek temizlendi",
+  "savedToPhotosTitle": "Fotoğraflar'a kaydedildi",
+  "savedToPhotosHowTo": "Duvar kağıdı yapmak için Fotoğraflar uygulamasında görseli aç, Paylaş simgesine dokun ve \"Duvar Kağıdı Olarak Kullan\"ı seç.",
+  "okAction": "Tamam",
+  "@savedToPhotosHowTo": {
+    "description": "iOS: uygulama duvar kağıdı ayarlayamaz; kaydettikten sonra kullanıcıya Fotoğraflar > Paylaş > Duvar Kağıdı Olarak Kullan yolu anlatılır."
+  }
 }

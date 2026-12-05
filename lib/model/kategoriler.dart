@@ -87,6 +87,8 @@ class KategoriList {
   }
 
   static Future<void> loadRewardedAd(BuildContext context) async {
+    // Reklam birimi tanımlı değilse (ör. iOS için henüz yok) istek atma.
+    if (Genel.adUnitId.isEmpty) return;
     RewardedAd.load(
         adUnitId: Genel.adUnitId,
         request: const AdRequest(),
