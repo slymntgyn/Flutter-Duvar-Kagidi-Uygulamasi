@@ -62,4 +62,8 @@ workflows:
     publishing:
       app_store_connect:
         auth: integration
-        submit_to_testflight: true
+        # Dış test incelemesine gönderme kapalı: TestFlight test bilgisi (geri bildirim
+        # e-postası, inceleme iletişim bilgisi) girilmediği için bu adım "post-processing
+        # failed" ile düşüyordu. Build'ler App Store Connect'teki "Ekip" dahili test
+        # grubuna otomatik dağıtılır (Apple incelemesi gerekmez).
+        submit_to_testflight: false
