@@ -240,7 +240,7 @@ Alt nav sekmeleri (gerçek px): Keşfet ~110,2280 · Kategoriler ~342,2274 · Fa
   `SavedToPhotosHowToDialog` (Fotoğraflar → Paylaş → Duvar Kağıdı Olarak Kullan) açılır.
   Yeni bir "uygula" butonu eklersen aynı koşulu koy — yoksa App Review reddeder.
 - Mağaza linkleri: `AppConstants.storeUrl` / `rateUrls` platforma göre seçer; iOS'ta Play linki
-  paylaşma. `AppConstants.appStoreId` App Store kaydı açılınca doldurulmalı (boşken iOS'ta Puanla gizli).
+  paylaşma. `AppConstants.appStoreId` = 6843751692 (App Store Connect kaydı "Turan Duvar Kağıdı", SKU senseriduvarkagidi).
 - AdMob: Info.plist `GADApplicationIdentifier` şimdilik Google TEST kimliği — gerçek iOS App ID ile
   değiştir. iOS reklam birimleri backend'de `IOS BANNER REKLAM ID` / `IOS ODULLU REKLAM ID`;
   boşsa iOS'ta reklam yüklenmez. ATT istenmiyor (IDFA yok, kişiselleştirilmemiş reklam).

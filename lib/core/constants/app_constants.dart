@@ -12,11 +12,9 @@ class AppConstants {
       'https://play.google.com/store/apps/details?id=$packageName';
   static const String playStoreMarketUrl = 'market://details?id=$packageName';
 
-  /// App Store Connect'teki sayısal "Apple ID" (uygulama kaydı açılınca
-  /// App Information sayfasında görünür, ör. '6741234567').
-  /// TODO(ios): App Store kaydı açılınca doldur. Boşken iOS'ta "Puanla"
-  /// gizlenir ve paylaşım metinleri mağaza linki olmadan gider.
-  static const String appStoreId = '';
+  /// App Store Connect'teki sayısal "Apple ID" (App Information sayfası).
+  /// Boş bırakılırsa iOS'ta "Puanla" gizlenir, paylaşımda mağaza linki gitmez.
+  static const String appStoreId = '6843751692';
   static const String appStoreUrl = 'https://apps.apple.com/app/id$appStoreId';
   static const String appStoreReviewUrl =
       'itms-apps://itunes.apple.com/app/id$appStoreId?action=write-review';
