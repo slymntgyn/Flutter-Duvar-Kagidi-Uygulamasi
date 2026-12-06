@@ -244,6 +244,13 @@ Alt nav sekmeleri (gerçek px): Keşfet ~110,2280 · Kategoriler ~342,2274 · Fa
 - AdMob: Info.plist `GADApplicationIdentifier` şimdilik Google TEST kimliği — gerçek iOS App ID ile
   değiştir. iOS reklam birimleri backend'de `IOS BANNER REKLAM ID` / `IOS ODULLU REKLAM ID`;
   boşsa iOS'ta reklam yüklenmez. ATT istenmiyor (IDFA yok, kişiselleştirilmemiş reklam).
+- **UIScene zorunlu:** Codemagic Xcode 27 ile derliyor; iOS 27 SDK'sı sahne yaşam döngüsü olmayan
+  uygulamayı açılışta kapatıyor (TERS KÖŞE ve Can Dostum TestFlight'ta çöktü). Info.plist'te
+  `UIApplicationSceneManifest` (FlutterSceneDelegate) var; eklentiler `AppDelegate` içinde
+  `didInitializeImplicitFlutterEngine`'de kaydedilir — `didFinishLaunching`'e GERİ TAŞIMA.
+- **SPM kapalı** (`pubspec.yaml` → `flutter: config: enable-swift-package-manager: false`):
+  google_mobile_ads 5.x yalnız CocoaPods. Bu yüzden `ios/Podfile` gerekli; SPM'e geçilirse
+  (google_mobile_ads yükseltilince) Podfile silinmeli, yoksa "sandbox is not in sync" hatası.
 - iOS simgeleri Android'in 192 px simgesinden büyütüldü (bulanık); 1024x1024 orijinal gelince yenile.
 
 ## Bilinen Tuzaklar

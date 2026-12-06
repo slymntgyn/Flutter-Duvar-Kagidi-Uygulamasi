@@ -24,6 +24,28 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<!-- Sahne yaşam döngüsü: Xcode 27 / iOS 27 SDK'sında zorunlu, yoksa açılışta çöker. -->
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+		<key>UISceneConfigurations</key>
+		<dict>
+			<key>UIWindowSceneSessionRoleApplication</key>
+			<array>
+				<dict>
+					<key>UISceneClassName</key>
+					<string>UIWindowScene</string>
+					<key>UISceneConfigurationName</key>
+					<string>flutter</string>
+					<key>UISceneDelegateClassName</key>
+					<string>FlutterSceneDelegate</string>
+					<key>UISceneStoryboardFile</key>
+					<string>Main</string>
+				</dict>
+			</array>
+		</dict>
+	</dict>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>
@@ -46,6 +68,10 @@
 	<!-- Görseller yalnızca Fotoğraflar'a EKLENİR (gal, toAlbum: false); okuma yok. -->
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Wallpapers you download are saved to your Photos library so you can set them as your wallpaper. / İndirdiğin duvar kağıtları, duvar kağıdı yapabilmen için Fotoğraflar arşivine kaydedilir.</string>
+	<!-- Uygulama arşivi OKUMAZ; gal Photos API'sini bağladığı için App Store yükleme
+	     taraması (ITMS-90683) bu açıklamayı da istiyor. -->
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Wallpapers you download are saved to your Photos library. / İndirdiğin duvar kağıtları Fotoğraflar arşivine kaydedilir.</string>
 	<!-- Yalnızca standart HTTPS kullanılıyor: ihracat uyumluluğu muafiyeti. -->
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
